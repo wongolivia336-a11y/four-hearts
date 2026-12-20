@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { personalNotes } from "../data/personalNotes";
 import { useLanguage } from "../i18n";
 import { tactileFeedback } from "../interaction/tactile";
@@ -15,29 +15,48 @@ type Props = {
 
 const number = (index: number) => String(index + 1).padStart(2, "0");
 
-// On a phone the artwork comes before the column. In a spread they start
-// on the same row. Measure the real inset for scrolling and chapter links.
-function readingTop(nav: Element, guide: HTMLElement, column: HTMLElement) {
-  return nav.getBoundingClientRect().bottom + guide.offsetHeight + column.offsetTop;
+// A slot is a short stretch of native scroll, shared across translations.
+// Learning's opening is one paragraph in Chinese and two in English.
+const spans = personalNotes.map(({ body }) => Math.max(body.zh.length, body.en.length));
+const starts = spans.map((_, i) => spans.slice(0, i).reduce((sum, n) => sum + n, 0));
+const slotCount = spans.reduce((sum, span) => sum + span, 0);
+
+function at(position: number, language: "en" | "zh") {
+  const chapter = starts.findLastIndex(start => start <= position);
+  const count = personalNotes[chapter].body[language].length;
+  const paragraph = Math.max(0, Math.floor(position) - starts[chapter] - (spans[chapter] - count));
+  return { chapter, paragraph };
+}
+
+// Keep a recognizable composition while a paragraph is being read. The
+// larger movement between two compositions straddles the chapter boundary.
+function composition(position: number) {
+  const transition = .72;
+  for (let i = 1; i < starts.length; i++) {
+    const distance = position - starts[i];
+    if (distance < -transition) return i - 1;
+    if (distance < transition) return i - .5 + distance / (transition * 2);
+  }
+  return starts.length - 1;
 }
 
 export function PersonalNotes({ rootRef, active, reduced, onSkip, onJournalOpen }: Props) {
   const { language } = useLanguage();
   const zh = language === "zh";
   const sectionRef = useRef<HTMLElement>(null);
-  const guideRef = useRef<HTMLDivElement>(null);
-  const columnRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [current, setCurrent] = useState(0);
+  const [slot, setSlot] = useState(0);
+  const { chapter, paragraph } = at(slot, language);
+  const note = personalNotes[chapter];
 
   useEffect(() => {
-    const root = rootRef.current, section = sectionRef.current, guide = guideRef.current;
-    const canvas = canvasRef.current, column = columnRef.current;
+    const root = rootRef.current, section = sectionRef.current;
+    const stage = stageRef.current, canvas = canvasRef.current;
     const nav = root?.querySelector<HTMLElement>(".nav");
-    if (!active || !root || !section || !guide || !nav || !canvas || !column) return;
-    const articles = Array.from(column.querySelectorAll("article"));
+    if (!active || !root || !section || !stage || !canvas || !nav) return;
     let ink: ReturnType<typeof mountManifestInk>;
-    let frame = 0, chapter = -1;
+    let frame = 0, last = -1;
     const read = (now: number) => {
       frame = 0;
       const bounds = section.getBoundingClientRect();
@@ -46,30 +65,27 @@ export function PersonalNotes({ rootRef, active, reduced, onSkip, onJournalOpen 
         ink = undefined;
         return;
       }
-
-      // A chapter stop is exactly where its heading lands on a numbered tap.
-      // Interpolate between those stops, allowing for different text lengths.
-      const top = readingTop(nav, guide, column);
-      const pages = articles.map(article => article.getBoundingClientRect());
-      const last = pages.length - 1;
-      let i = 0;
-      while (i < last && pages[i].bottom <= top) i++;
-      const page = pages[i];
-      const progress = (top - page.top) / Math.max(1, page.height);
-      const next = progress > .56 && i < last ? i + 1 : i;
-      if (chapter !== next) {
-        chapter = next;
-        setCurrent(next);
+      const range = Math.max(1, bounds.height - stage.offsetHeight);
+      const start = root.getBoundingClientRect().top + nav.offsetHeight;
+      const position = Math.max(0, Math.min(slotCount - .001, (start - bounds.top) * slotCount / range));
+      const index = Math.floor(position);
+      if (index !== last) {
+        stage.dataset.direction = last > index ? "up" : "down";
+        last = index;
+        setSlot(index);
       }
-      ink ??= mountManifestInk(canvas, reduced);
-      ink?.seek(reduced ? next : i + progress, now);
+      ink ??= mountManifestInk(canvas, stage, reduced);
+      const pose = composition(position);
+      ink?.seek(reduced ? Math.round(pose) : pose, reduced ? 0 : position, now);
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(read); };
     const observer = new ResizeObserver(() => {
-      section.style.setProperty("--notes-top", nav.offsetHeight + "px");
+      const header = nav.offsetHeight;
+      section.style.setProperty("--notes-top", header + "px");
+      section.style.setProperty("--sheet", Math.max(0, root.clientHeight - header) + "px");
       schedule();
     });
-    [nav, root, section, guide, ...articles].forEach(element => observer.observe(element));
+    [nav, root, section, stage].forEach(el => observer.observe(el));
     root.addEventListener("scroll", schedule, { passive: true });
     schedule();
     return () => {
@@ -80,66 +96,59 @@ export function PersonalNotes({ rootRef, active, reduced, onSkip, onJournalOpen 
     };
   }, [rootRef, active, reduced, language]);
 
-  const turnTo = (index: number) => {
-    const root = rootRef.current, guide = guideRef.current, column = columnRef.current;
-    const article = column?.querySelectorAll("article")[index];
-    const nav = root?.querySelector(".nav");
-    if (!root || !guide || !column || !article || !nav) return;
-    const delta = article.getBoundingClientRect().top - readingTop(nav, guide, column);
+  function moveTo(index: number) {
+    const root = rootRef.current, section = sectionRef.current, stage = stageRef.current;
+    const nav = root?.querySelector<HTMLElement>(".nav");
+    if (!root || !section || !stage || !nav) return;
+    const bounds = section.getBoundingClientRect();
+    const start = bounds.top - root.getBoundingClientRect().top - nav.offsetHeight;
+    const delta = start + (bounds.height - stage.offsetHeight) * (index + .62) / slotCount;
     tactileFeedback("paper");
-    root.scrollBy({ top: delta, behavior: reduced || Math.abs(delta) > root.clientHeight * 1.6 ? "instant" : "smooth" });
-  };
+    root.scrollBy({ top: delta, behavior: reduced || Math.abs(delta) > root.clientHeight * 1.5 ? "instant" : "smooth" });
+  }
 
   return (
     <section ref={sectionRef} id="manifesto" className="reading-sequence"
+      style={{ "--slots": slotCount } as CSSProperties}
       aria-label={zh ? "关于 AI 与人的七则手记" : "Seven notes on AI and people"}>
-      <div ref={guideRef} className="manifest-sticky reading-guide" data-shot={current}>
-        <div className="wrap">
-          <div className="reading-steps" role="group" aria-label={zh ? "手记章节" : "Chapters"}>
-            {personalNotes.map(({ topic, title }, i) => (
-              <button key={topic.en} className="cine-dot" type="button" data-cue={topic[language]} data-cursor="nav"
-                aria-label={`${number(i)} / ${topic[language]} · ${title[language]}`}
-                aria-controls={`reflection-${i}`} aria-current={i === current ? "step" : undefined}
-                onClick={() => turnTo(i)}>{number(i)}</button>
-            ))}
-          </div>
-          <button className="cine-skip" type="button" data-cursor="link" onClick={onSkip}
-            aria-label={zh ? "到页尾" : "Skip to the footer"}>
-            <span>{zh ? "到页尾" : "To the footer"}</span><span aria-hidden="true">↓</span>
+      <div ref={stageRef} className="manifest-sticky" data-shot={chapter} data-paragraph={paragraph}>
+        <canvas ref={canvasRef} className="reflection-print" aria-hidden="true" />
+        <div className="note-guide">
+          <span className="note-topic">{number(chapter)} / {note.topic[language]}
+            {zh && <span lang="en"> · {note.topic.en}</span>}
+          </span>
+          <button className="cine-skip" type="button" data-cursor="link" onClick={onSkip}>
+            {zh ? "到页尾" : "To the footer"}<span className="cine-skip__arrow" aria-hidden="true">↓</span>
           </button>
         </div>
-      </div>
-      <div className="wrap reading-spread">
-        <div className="reflection-stage" aria-hidden="true">
-          <canvas ref={canvasRef} className="reflection-print" />
-        </div>
-        <div ref={columnRef} className="reading-column">
-          {personalNotes.map(({ topic, title, body }, i) => {
-            // The English opening of Learning spans two paragraphs.
-            const lead = 1 + body[language].length - Math.min(body.zh.length, body.en.length);
-            const paragraphs = body[language];
-            return (
-              <article key={topic.en} id={`reflection-${i}`} aria-labelledby={`note-title-${i}`} data-reading>
-                <div className="note-heading">
-                  <div className="note-topic">
-                    <span>{number(i)} / {topic[language]}</span>
-                    {zh && <span lang="en"><span className="topic-divider"> · </span>{topic.en}</span>}
-                  </div>
+        {personalNotes.map(({ topic, title, body }, i) => (
+          <article key={topic.en} id={`reflection-${i}`} className="note-copy"
+            aria-labelledby={`note-title-${i}`} data-current={chapter === i || undefined}>
+            <h2 id={`note-title-${i}`}>{title[language]}</h2>
+            <div className="note-passages">
+              {body[language].map((text, j) => (
+                <div className="reflection-passage" key={j} data-current={chapter === i && paragraph === j || undefined}>
+                  <p>{text}</p>
+                  {i === personalNotes.length - 1 && j === body[language].length - 1 && (
+                    <button className="cine-journal" type="button" data-cursor="link"
+                      tabIndex={chapter === i && paragraph === j ? 0 : -1}
+                      onClick={event => { tactileFeedback("paper"); onJournalOpen("humanism-in-ai", event.currentTarget); }}>
+                      {zh ? "阅读我的人本设计手记" : "Read my notes on designing for people"} <span aria-hidden="true">↗</span>
+                    </button>
+                  )}
                 </div>
-                <h2 id={`note-title-${i}`}>{title[language]}</h2>
-                <div className="note-passages">
-                  <div data-reading>{paragraphs.slice(0, lead).map((text, j) => <p key={j}>{text}</p>)}</div>
-                  {paragraphs.slice(lead).map((text, j) => <p key={j} data-reading>{text}</p>)}
-                </div>
-                {i === personalNotes.length - 1 && (
-                  <button className="cine-journal" data-cursor="link" type="button" data-reading
-                    onClick={event => { tactileFeedback("paper"); onJournalOpen("humanism-in-ai", event.currentTarget); }}>
-                    {zh ? "阅读我的人本设计手记" : "Read my notes on designing for people"} <span aria-hidden="true">↗</span>
-                  </button>
-                )}
-              </article>
-            );
-          })}
+              ))}
+            </div>
+          </article>
+        ))}
+        <div className="reading-steps" role="group" aria-label={zh ? "手记章节" : "Chapters"}
+          style={{ "--read": (paragraph + 1) / note.body[language].length * 100 + "%" } as CSSProperties}>
+          {personalNotes.map(({ topic, title }, i) => (
+            <button key={topic.en} className="cine-dot" type="button" data-cursor="nav"
+              aria-label={`${number(i)} / ${topic[language]} · ${title[language]}`}
+              aria-controls={`reflection-${i}`} aria-current={i === chapter ? "step" : undefined}
+              data-cue={topic[language]} onClick={() => moveTo(starts[i])} />
+          ))}
         </div>
       </div>
     </section>

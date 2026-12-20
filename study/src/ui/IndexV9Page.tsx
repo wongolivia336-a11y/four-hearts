@@ -811,7 +811,7 @@ function PageStickers({ rootRef, active }: { rootRef: RootRef; active: boolean }
     const nav = root.querySelector<HTMLElement>(".nav");
     let sw = 0, dpr = 1, frame = 0, layoutFrame = 0;
     let lastFrameTime = 0, lastScrollAt = -Infinity, disposed = false;
-    type Placement = { x: number; y: number; width: number; height: number; guide: number; scrollY: number; top: number; span: number };
+    type Placement = { x: number; y: number; width: number; height: number; scrollY: number; top: number; span: number };
     type Prepared = StickerSpec & {
       anchor: HTMLElement; canvas: HTMLCanvasElement; position?: Placement;
       image: HTMLImageElement; backImage: HTMLImageElement;
@@ -940,17 +940,20 @@ function PageStickers({ rootRef, active }: { rootRef: RootRef; active: boolean }
           y = rect.bottom - 24;
         }
         if (object.name === "ear" && sw <= 600) x = rect.left + width * .74;
-      } else if (object.anchor.querySelector<HTMLElement>(".reading-column")?.offsetTop) {
-        // Leave the moving type clear. Each print belongs to its own heading.
-        const index = object.name === "bloom" ? 0 : object.name === "impossible" ? 3 : 6;
-        const margin = object.anchor.querySelector(`#reflection-${index} .note-heading`)?.getBoundingClientRect();
-        if (!margin?.width) return null;
-        width = Math.min(width, 65, margin.height / aspect);
-        x = margin.right - width * .60;
-        y = margin.top + margin.height * .5;
       } else {
-        y = rect.top + rect.height * ({ bloom: .12, impossible: .47, pixelheart: .73 }[object.name] ?? .6);
-        x = rect.left + rect.width * (object.name === "pixelheart" ? .64 : .90);
+        // Each cutout passes through the outer margin of the full-page print.
+        const sheet = object.anchor.querySelector<HTMLElement>(".manifest-sticky");
+        const travel = rect.height - (sheet?.offsetHeight ?? 0);
+        const fraction = { bloom: .10, impossible: .55, pixelheart: .94 }[object.name] ?? .5;
+        y = rect.top + travel * fraction;
+        const right = object.name === "impossible";
+        if (sw <= 820 || window.innerHeight <= 490) {
+          width = Math.min(62, sw * .083);
+          x = right ? rect.right - width * .59 : rect.left + width * .59;
+        } else {
+          width = Math.min(width, sw * .094);
+          x = rect.left + rect.width * (right ? .91 : .09);
+        }
       }
       const height = width * aspect;
       x = CLAMP(x, width * .55 + 7, sw - width * .55 - 7);
@@ -1020,7 +1023,7 @@ function PageStickers({ rootRef, active }: { rootRef: RootRef; active: boolean }
     };
     const place = (s: Prepared, roll: number, pocket?: DOMRect, elapsed = 0) => {
       const pos = s.position!;
-      const x = paperLeft + pos.x, y = navBottom + pos.guide - pos.top;
+      const x = paperLeft + pos.x, y = navBottom - pos.top;
       const lift = s.lifted ??= makeCanvas();
       if (!lift.parentNode || lift.width !== s.canvas.width) {
         lift.dataset.lift = s.name;
@@ -1169,8 +1172,6 @@ function PageStickers({ rootRef, active }: { rootRef: RootRef; active: boolean }
       viewport = root.clientHeight;
       let changed = false;
       const paperTop = bounds.top - rootBounds.top + root.scrollTop;
-      const guideHeight = (root.querySelector<HTMLElement>(".reading-guide")?.offsetHeight ?? 0)
-        + (root.querySelector<HTMLElement>(".reading-column")?.offsetTop ?? 0);
       const returnOffset = Math.max(collectionLine + 80, root.clientHeight * .52);
       anchorRects.clear();
       available = [];
@@ -1184,14 +1185,12 @@ function PageStickers({ rootRef, active }: { rootRef: RootRef; active: boolean }
           continue;
         }
         const x = anchor.x - bounds.left, y = anchor.y - bounds.top;
-        const guide = sticker.anchor.id === "manifesto" ? guideHeight : 0;
-        const scrollY = paperTop + y - guide;
+        const scrollY = paperTop + y;
         const { width, height } = anchor;
         const repaint = resize || !sticker.ready || sticker.position?.width !== width || sticker.position?.height !== height;
         const previouslyReady = sticker.position != null;
         const spec = STICKER_SPECS.find(item => item.name === sticker.name)!;
-        const landing = Math.max(returnOffset, collectionLine + guide + height * .6 + 16);
-        available.push({ spec, sectionId: sticker.anchor.id, returnScrollTop: scrollY + guide - landing });
+        available.push({ spec, sectionId: sticker.anchor.id, returnScrollTop: scrollY - returnOffset });
         if (resize) sticker.ready = false;
         prepare(sticker);
         canvas.hidden = !sticker.ready;
@@ -1199,7 +1198,7 @@ function PageStickers({ rootRef, active }: { rootRef: RootRef; active: boolean }
         const scale = width / sticker.textureWidth;
         const top = (sticker.inkStart - sticker.th / 2) * scale;
         const span = Math.max(1, (sticker.inkEnd - sticker.inkStart) * scale);
-        sticker.position = { x, y, width, height, guide, scrollY, top, span };
+        sticker.position = { x, y, width, height, scrollY, top, span };
         if (resize || !previouslyReady) {
           releaseLayer(sticker);
           sticker.peel = CLAMP((root.scrollTop + collectionLine - scrollY - top) / span, 0, 1);

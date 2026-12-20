@@ -275,72 +275,83 @@ try {
   const readable = `(() => {
     const notes = [...document.querySelectorAll("#manifesto article")];
     const copy = [...document.querySelectorAll("#about .intro p, #manifesto article p, #closing p")];
-    return notes.length === 7 && notes.every(n => n.querySelectorAll("p").length >= 2)
-      && document.querySelectorAll("#about .intro p").length === 5
-      && notes.at(-1).getBoundingClientRect().bottom <= document.querySelector("#closing").getBoundingClientRect().top + 1
+    const guide = document.querySelector(".note-guide").getBoundingClientRect();
+    const steps = document.querySelector(".reading-steps").getBoundingClientRect();
+    return notes.length === 7 && notes.every(n => {
+      const r = n.getBoundingClientRect();
+      return n.querySelectorAll("p").length >= 2 && r.top >= guide.bottom && r.bottom <= steps.top;
+    }) && document.querySelectorAll("#about .intro p").length === 5
       && copy.every(p => p.clientHeight > 0 && p.scrollHeight <= p.clientHeight + 1
         && p.getBoundingClientRect().left >= 0 && p.getBoundingClientRect().right <= innerWidth + 1);
   })()`;
-  check("all seven notes fit in the reading column", await evaluate(readable));
+  check("all seven notes fit between the guides", await evaluate(readable));
   const print = await evaluate(`(async () => {
     const root = document.querySelector("main.archive");
-    const field = document.querySelector(".reflection-print");
-    const note = document.querySelector("#reflection-0");
-    const stage = field.getBoundingClientRect();
-    const first = note.getBoundingClientRect();
-    const pin = document.querySelector(".nav").getBoundingClientRect().bottom + document.querySelector(".reading-guide").offsetHeight;
-    const top = root.scrollTop + first.top - pin - document.querySelector(".reading-column").offsetTop;
+    const section = document.querySelector("#manifesto");
+    const sheet = section.querySelector(".manifest-sticky");
+    const field = sheet.querySelector(".reflection-print");
+    const pin = document.querySelector(".nav").getBoundingClientRect().bottom;
+    const bounds = section.getBoundingClientRect();
+    const top = root.scrollTop + bounds.top - pin;
+    const stride = (bounds.height - sheet.offsetHeight) / Number(getComputedStyle(section).getPropertyValue("--slots"));
     const ctx = field.getContext("2d");
-    const sample = async fraction => {
-      root.scrollTo({ top: top + first.height * fraction, behavior: "instant" });
+    const sample = async slot => {
+      root.scrollTo({ top: top + stride * slot, behavior: "instant" });
       await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done))));
       return ctx.getImageData(0, 0, field.width, field.height).data;
     };
-    const firstFrame = await sample(.15);
-    const startY = field.getBoundingClientRect().top;
-    const second = await sample(.39);
-    const pinned = Math.abs(startY - pin) < 2 && Math.abs(startY - field.getBoundingClientRect().top) < 2;
+    const first = await sample(.15);
+    const stage = field.getBoundingClientRect();
+    const title = sheet.querySelector(".note-copy[data-current] h2");
+    const y = title.getBoundingClientRect().top;
+    const second = await sample(1.39);
+    const pinned = Math.abs(stage.top - pin) < 2 && Math.abs(stage.top - field.getBoundingClientRect().top) < 2;
+    const passages = () => [...sheet.querySelectorAll(".reflection-passage")].filter(el => Number(getComputedStyle(el).opacity) > 0);
+    const advanced = sheet.dataset.shot === "0" && sheet.dataset.paragraph === "1" && passages().length === 1
+      && Math.abs(title.getBoundingClientRect().top - y) < 2;
     const reverse = await sample(.15);
     let changed = 0, mismatch = 0;
     for (let p = 3; p < second.length; p += 4) {
-      if (Math.abs(firstFrame[p] - second[p]) > 50) changed++;
-      if (Math.abs(firstFrame[p] - reverse[p]) > 50) mismatch++;
+      if (Math.abs(first[p] - second[p]) > 50) changed++;
+      if (Math.abs(first[p] - reverse[p]) > 50) mismatch++;
     }
     return {
-      centered: stage.width > innerWidth * .8 && Math.abs(stage.left + stage.width / 2 - innerWidth / 2) < 2,
-      pinned, changed, mismatch,
-      firstChapter: document.querySelector(".manifest-sticky").dataset.shot === "0"
+      full: stage.width >= innerWidth - 2 && Math.abs(stage.bottom - innerHeight) < 2,
+      pinned, changed, mismatch, stride, advanced, rewound: sheet.dataset.paragraph === "0" && passages().length === 1
     };
   })()`);
-  check("the phone print stays wide, centered and pinned", print.centered && print.pinned);
-  check("ASCII changes within one chapter and rewinds with the scroll", print.firstChapter && print.changed > 250 && print.mismatch < print.changed * .02);
+  check("the phone print fills the reading area and stays pinned", print.full && print.pinned);
+  check("only the paragraph changes, leaving its title in place", print.advanced && print.rewound);
+  check("ASCII changes within one chapter and rewinds with the scroll", print.changed > 250 && print.mismatch < print.changed * .02);
   const inkCenter = await center(".reflection-print");
   const beforeSwipe = await evaluate("document.querySelector('main.archive').scrollTop");
-  await touch(inkCenter.x, inkCenter.y + 56, 0, -112);
+  await touch(inkCenter.x, inkCenter.y - 140, 0, -112);
   await sleep(580);
   check("a swipe starting on the ink scrolls the notes", await evaluate(`document.querySelector('main.archive').scrollTop > ${beforeSwipe} + 40`));
+  const advanceTwo = () => evaluate(`document.querySelector("main.archive").scrollBy({ top: ${2 * print.stride}, behavior: "instant" })`);
   await tapSelector(".cine-dot:nth-child(3)");
   await waitFor("document.querySelector('.manifest-sticky').dataset.shot === '2'");
-  await waitFor("Math.abs(document.querySelector('#reflection-2').getBoundingClientRect().top - document.querySelector('.reflection-stage').getBoundingClientRect().bottom) < 2");
+  await sleep(750);
+  await advanceTwo();
   // Learning's opening has two paragraphs in English and one in Chinese.
-  const passage = "document.querySelector('#reflection-2 .note-passages > p').getBoundingClientRect().top";
-  // Place the reading line inside this paragraph in both languages.
-  const y = await evaluate("Math.round(document.querySelector('.reflection-stage').getBoundingClientRect().bottom) + 4");
-  await evaluate(`document.querySelector('main.archive').scrollBy({top:${passage}-${y}, behavior:'instant'})`);
-  await waitFor(`Math.abs(${passage} - ${y}) < 2`);
-  const lang = await evaluate("document.documentElement.lang");
-  const changeLanguage = async (before) => {
-    const top = await evaluate(passage);
+  const learning = `(() => {
+    const sheet = document.querySelector(".manifest-sticky");
+    return sheet.dataset.shot === "2" && sheet.dataset.paragraph === (document.documentElement.lang.startsWith("zh") ? "1" : "2");
+  })()`;
+  await waitFor(learning);
+  for (let i = 0; i < 2; i++) {
+    const before = await evaluate("document.documentElement.lang");
     await tapSelector(".nav .language-switch__toggle");
     await waitFor(`document.documentElement.lang !== "${before}" && !document.querySelector('.v9-language-wipe')`);
-    check("changing language keeps the same passage in view", Math.abs(await evaluate(passage) - top) < 2);
-  };
-  await changeLanguage(lang);
-  check("translated notes fit in the reading column", await evaluate(readable));
-  await changeLanguage(await evaluate("document.documentElement.lang"));
+    check("changing language keeps the same passage in view", await evaluate(learning));
+    check("translated notes fit between the guides", await evaluate(readable));
+  }
   await tapSelector(".cine-dot:nth-child(7)");
   await waitFor("document.querySelector('.manifest-sticky').dataset.shot === '6'");
   check("the final story step is reachable beside the sticker pocket", await evaluate("document.querySelector('.cine-dot:last-child').getAttribute('aria-current') === 'step'"));
+  check("the journal link waits for the final paragraph", await evaluate("document.querySelector('.cine-journal').tabIndex === -1"));
+  await advanceTwo();
+  await waitFor("document.querySelector('.cine-journal').tabIndex === 0");
   await sleep(400);
   await tapSelector(".cine-skip"); await sleep(1100);
   check("footer return has a 44px touch target and is unobstructed", await evaluate(`(() => {const b=document.querySelector('.footer-back-top'),r=b.getBoundingClientRect(); return r.width>=44 && r.height>=44 && document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)?.closest('button')===b;})()`));

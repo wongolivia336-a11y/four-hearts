@@ -59,7 +59,10 @@ const question = [
   "#####             #####",
 ].flatMap((line, y) => Array.from(line).flatMap((cell, x) => cell === "#" ? [{ x: x - 11, y: y - 7 }] : []));
 
+type Quiet = { x: number; y: number; w: number; h: number };
 const turn = 2 * Math.PI;
+const clearOf = (x: number, y: number, box: Quiet) =>
+  smooth((Math.max(Math.abs(x - box.x) - box.w, Math.abs(y - box.y) - box.h) - 6) / 24);
 
 // Small, cached pigment washes. Moving these behind the type avoids filtering
 // the full viewport or putting a hard-edged bright disk under the pointer.
@@ -90,41 +93,57 @@ const washes = [
   [.34,.36, .22,.62, .42,.66, .14,.29, .84,.56],
 ];
 
-// Integer positions are chapter prints. Between stops the same scroll position
-// always recovers the same letters, regardless of scroll speed or direction.
-export function mountManifestInk(canvas: HTMLCanvasElement, reduced: boolean) {
+// The ink spans the entire paper. Measure the typeset blocks, including the
+// longest paragraph of each chapter, before placing and masking the marks.
+export function mountManifestInk(canvas: HTMLCanvasElement, stage: HTMLElement, reduced: boolean) {
+  const pages = Array.from(stage.querySelectorAll<HTMLElement>(".note-copy"));
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const pigment = paperLight();
   let width = 0, height = 0, size = 0;
-  let frame = 0, last = 0, position = 0;
+  let frame = 0, last = 0, position = 0, scroll = 0;
+  let quiet: Quiet[] = [], stacked = false, compact = false;
   let dirty = true, small = false, type: ReturnType<typeof cloverType>;
   let print: ReturnType<typeof printType>;
   const poses: Target[][] = [];
   const schedule = () => { if (!frame) frame = requestAnimationFrame(draw); };
-  const brush = reduced ? null : inkBrush(canvas, schedule);
+  const brush = reduced ? null : inkBrush(stage, schedule);
 
   const resize = () => {
     dirty = false;
     width = canvas.clientWidth;
     height = canvas.clientHeight;
     if (!width || !height) return;
-    small = Math.min(width, height) < 330;
-    size = Math.min(width * .86, height * (small ? .92 : .82));
+    const layout = getComputedStyle(stage);
+    stacked = layout.getPropertyValue("--portrait").trim() === "1";
+    compact = layout.getPropertyValue("--compact").trim() === "1";
+    small = stacked || compact;
+    size = Math.min(width * (stacked ? .58 : .37), height * (stacked ? .315 : .65));
+    const heights = pages.map(el => el.offsetHeight);
+    pages.forEach((el, i) => el.style.setProperty("--half", heights[i] / 2 + "px"));
+    quiet = pages.map((el, i) => ({
+      x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth / 2, h: heights[i] / 2,
+    }));
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    type = cloverType(size);
+    type = cloverType(Math.max(small ? 190 : 260, size));
     type.marks = inColumns(type.marks);
-    const letterSize = Math.round(Math.min(17, Math.max(9, small ? size / 18 : size / 26)));
+    const letterSize = Math.round(Math.min(18, Math.max(small ? 10 : 12, width / 68)));
     print = printType(type.marks, inkFont(letterSize), ratio);
     poses.length = 0;
   };
 
   const target = (scene: number, mark: TypeMark, i: number): Target => {
     const n = type.marks.length, t = i / n;
-    const ox = width / 2, oy = height / 2;
+    const { x: ox, y: oy, w, h } = quiet[scene];
+    // The fingerprint, question mark and clover share a clear patch of paper.
+    // On short landscape phones that patch is beside the text, like on desktop.
+    const focusX = stacked ? width * .5 : compact ? (ox - w) * .5 : width * .267;
+    const focusY = stacked ? (oy - h + 52) * .5 : height * .50;
+    const room = stacked ? oy - h - 68 : compact ? Math.min(ox - w - 40, height - 110) : size;
+    const figure = Math.min(size, Math.max(70, room));
     const scatter = mark.tone - .5;
     const lane = i % 4;
     const theta = turn * (Math.floor(i / 4) + lane * .21) / Math.ceil(n / 4);
@@ -135,8 +154,8 @@ export function mountManifestInk(canvas: HTMLCanvasElement, reduced: boolean) {
         const sign = i % 8 < 4 ? -1 : 1;
         const arch = Math.sin(Math.PI * u);
         const ripple = Math.sin(turn * (1.23 * u + lane * .024) - .7);
-        const lift = height * .12 * arch + (lane - .6) * height * (small ? .05 : .035);
-        return { x: width * (.01 + u * .98), y: oy + sign * lift + ripple * height * .090 + (small ? 5 : 10) * scatter,
+        const lift = (h + 33) * arch + (lane - .6) * Math.min(22, height * .038);
+        return { x: width * (.01 + u * .98), y: oy + sign * lift + ripple * height * .090 + 10 * scatter,
           opacity: (.48 + .5 * mark.tone) * (lane === 3 ? .58 : 1) };
       }
       case 1: {
@@ -145,24 +164,24 @@ export function mountManifestInk(canvas: HTMLCanvasElement, reduced: boolean) {
         const band = Math.min(6, Math.floor((Math.sqrt(9 + 280 * t) - 3) / 2));
         const along = (35 * t - band * (band + 3) / 2) / (band + 2);
         const a = turn * along * .89 + 1.3 + band * .15;
-        const r = (.105 + band * .066) * size * (1 + .047 * Math.sin(3 * a + .4 * band));
-        return { x: ox + r * (.88 * Math.cos(a) - .18 * Math.sin(a)),
-          y: oy + r * (.91 * Math.sin(a) + .15 * Math.cos(a)), opacity: .97 - .06 * band };
+        const r = (.105 + band * .066) * figure * (1 + .047 * Math.sin(3 * a + .4 * band));
+        return { x: focusX + r * (.88 * Math.cos(a) - .18 * Math.sin(a)),
+          y: focusY + r * (.91 * Math.sin(a) + .15 * Math.cos(a)), opacity: .97 - .06 * band };
       }
       case 2: {
         // Alternating short and long marks around the reading space.
-        const rays = Math.min(small ? 38 : 76, Math.floor(n / 3));
+        const rays = Math.min(stacked ? 46 : 76, Math.floor(n / 3));
         const ray = i % rays, rank = Math.floor(i / rays);
         const angle = (ray + Math.sin(ray * 47) * .15) * turn / rays;
         const dx = Math.cos(angle), dy = Math.sin(angle);
-        const edge = Math.min(ox * .94 / Math.abs(dx), oy * .90 / Math.abs(dy));
-        const start = size * .12;
+        const edge = Math.min((ox - 8) / Math.abs(dx), (height * .5 - 38) / Math.abs(dy));
+        const start = Math.min((w + 19) / Math.abs(dx), (h + 19) / Math.abs(dy));
         const reach = Math.max(0, edge - start);
         const span = Math.min(105, reach * (.22 + .2 * Math.cos(ray * 5.5) ** 2));
         const base = start + reach * (.21 + .29 * (.5 + .5 * Math.sin(ray * 13.37)));
-        const r = rank === 0 ? base : rank === 1 ? base - size * .04 : base + span + size * .04;
+        const r = rank === 0 ? base : rank === 1 ? base - 15 : base + span + 15;
         return { x: ox + r * dx, y: oy + r * dy, stroke: rank === 0 ? span : 0,
-          opacity: rank < 3 && r > start && r < edge ? smooth(reach / (small ? 22 : 56)) * (rank ? .97 : .74) : 0 };
+          opacity: rank < 3 && r > start && r < edge ? smooth(reach / 56) * (rank ? .97 : .74) : 0 };
       }
       case 3: {
         // Two intersecting orbits. Only the type follows their paths.
@@ -174,24 +193,24 @@ export function mountManifestInk(canvas: HTMLCanvasElement, reduced: boolean) {
       }
       case 4: {
         const pt = question[i % question.length];
-        const space = Math.min(width * .035, size / 17);
-        if (i < question.length) return { x: ox + pt.x * space, y: oy + pt.y * space,
+        const space = Math.min(width * (stacked ? .033 : .016), figure / 16);
+        if (i < question.length) return { x: focusX + pt.x * space, y: focusY + pt.y * space,
           opacity: Math.abs(pt.x) < 7 ? 1.19 : .81 };
         const radius = 1 - .18 * mark.tone;
         const x = ox + Math.cos(turn * t) * width * .36 * radius;
         const y = oy + Math.sin(turn * t) * height * .39 * radius;
-        const clearance = Math.max(Math.abs(x - ox) - space * 11, Math.abs(y - oy) - space * 7);
+        const clearance = Math.max(Math.abs(x - focusX) - space * 11, Math.abs(y - focusY) - space * 7);
         return { x, y, opacity: (.22 + .15 * scatter) * smooth(clearance / 42) };
       }
       case 5: {
-        // A four-lobed outline, drawn in the margin.
+        // A four-lobed outline, laid around the title like a margin note.
         const a = theta + .22;
         const r = .82 + lane * .053 - .142 * Math.cos(4 * a) + scatter * .034;
         return { x: ox + width * .485 * r * Math.cos(a),
           y: oy + height * .418 * r * Math.sin(a), opacity: lane === 3 ? .39 : .85 };
       }
       default:
-        return { x: ox + mark.x * size, y: oy + mark.y * size,
+        return { x: focusX + mark.x * figure, y: focusY + mark.y * figure,
           opacity: 1 - .36 * smooth((Math.hypot(mark.x, mark.y) - .26) / .24) };
     }
   };
@@ -214,21 +233,20 @@ export function mountManifestInk(canvas: HTMLCanvasElement, reduced: boolean) {
     const pose = Math.min(final, Math.max(0, position));
     const a = Math.floor(pose), b = Math.min(a + 1, final);
     const phase = pose - a, mix = smooth(phase);
-    const entry = smooth(-position), exit = smooth(position - final);
     const from = drawing(a), to = phase ? drawing(b) : from;
-    const ox = width / 2, oy = height / 2;
+    const { x: ox, y: oy } = quiet[2];
     const { page, columns, count, cell, edge } = print;
     const radius = Math.min(142, Math.max(28, size * .37));
     const ease = 1 - Math.exp(-16 * dt);
+    const flutter = Math.sin(Math.PI * scroll);
     let moving = false;
     ctx.clearRect(0, 0, width, height);
-    // Blend broad washes with the same progress as the dots. No separate
-    // time-based CSS fade to fall behind when the reader scrolls backwards.
+    // The pigment follows the same path in both scroll directions.
     const rw = Math.max(width * .50, height * .53), rh = height * .68;
     for (let k = 0; k < pigment.length; k++) {
       const x = width * lerp(washes[a][2 * k], washes[b][2 * k], mix);
       const y = height * lerp(washes[a][2 * k + 1], washes[b][2 * k + 1], mix);
-      ctx.globalAlpha = k < 3 ? .22 : .19;
+      ctx.globalAlpha = k < 3 ? .24 : .21;
       ctx.drawImage(pigment[k], x - rw, y - rh, rw * 2, rh * 2);
     }
     for (let i = 0; i < type.marks.length; i++) {
@@ -241,19 +259,18 @@ export function mountManifestInk(canvas: HTMLCanvasElement, reduced: boolean) {
       const bend = lift * (.055 + mark.tone * .095);
       let x = lerp(p.x, q.x, t) - (q.y - p.y) * bend;
       let y = lerp(p.y, q.y, t) + (q.x - p.x) * bend;
-      // The loose threads open as the section arrives. The final clover
-      // folds down towards the signature as the last few paragraphs pass.
-      if (entry) y = lerp(y, oy + size * .18 * (mark.tone - .5), entry * .84);
-      if (exit) {
-        x = lerp(x, ox, exit * .28);
-        y = lerp(y, oy, exit * .28);
-      }
+      // Let the letters lift and settle once per paragraph. A stationary
+      // reader gets a still page and reversing the scroll retraces the path.
+      x += flutter * Math.sin(scroll * 1.4 + mark.y * 9) * (small ? 4 : 9);
+      y += flutter * Math.cos(mark.x * 7 + scroll + mark.tone) * (small ? 5 : 12);
       if (brush?.disturb(mark, x, y, radius, ease)) moving = true;
       x += mark.dx;
       y += mark.dy;
-      const density = (small ? .73 : .6) + .32 * mark.tone;
+      const density = (small ? .64 : .52) + .345 * mark.tone;
       let opacity = lerp(p.opacity, q.opacity, t) * density * (1 - .18 * lift);
-      opacity = clamp(opacity) * smooth(Math.min(y, height - y, x, width - x) / (small ? 14 : 46));
+      opacity *= lerp(clearOf(x, y, quiet[a]), 1, smooth((mix - .52) / .36));
+      opacity *= lerp(1, clearOf(x, y, quiet[b]), smooth((mix - .12) / .36));
+      opacity = clamp(opacity) * smooth((Math.min(y, height - y) - (small ? 18 : 28)) / (small ? 37 : 48));
       if (opacity < .01) continue;
       if (mark.dx || mark.dy) brush?.catchLight(mark, x, y, opacity);
       const stroke = lerp(p.stroke || 0, q.stroke || 0, t);
@@ -279,7 +296,7 @@ export function mountManifestInk(canvas: HTMLCanvasElement, reduced: boolean) {
         // Resetting the alphabet on every frame would flicker. Each mark
         // changes character once, at its own point along the curved path.
         const turnAt = .18 + mark.tone * .64;
-        const alphabet = t < turnAt ? a : b;
+        const alphabet = Math.floor(scroll + turnAt);
         const col = (columns[i] + alphabet * (1 + i % 3)) % count;
         ctx.globalAlpha = opacity * (1 - line);
         ctx.drawImage(page, col * cell, mark.leaf * cell, cell, cell, x - edge / 2, y - edge / 2, edge, edge);
@@ -291,10 +308,12 @@ export function mountManifestInk(canvas: HTMLCanvasElement, reduced: boolean) {
   };
   const observer = new ResizeObserver(() => { dirty = true; schedule(); });
   observer.observe(canvas);
+  pages.forEach(el => observer.observe(el));
   return {
-    seek(next: number, now: number) {
-      if (next === position && !dirty) return;
+    seek(next: number, distance: number, now: number) {
+      if (next === position && scroll === distance && !dirty) return;
       position = next;
+      scroll = distance;
       // The reader already batched this update in requestAnimationFrame.
       if (frame) cancelAnimationFrame(frame);
       draw(now);
