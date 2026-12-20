@@ -20,109 +20,161 @@
 .archive--v9 #about .hero-copy { min-width: 0; }
 .archive--v9 #about .hero-copy h2 { margin-bottom: .78em; }
 
-/* The navigation is outside the artwork and the scrollable text. */
+/* One sheet of paper under the seven essays. The remaining height is
+   ordinary document scroll, with no wheel or touch interception. */
 .archive--v9 #manifesto.reading-sequence {
-  --guide: 54px;
-  --available: calc(100svh - var(--notes-top, 76px) - var(--guide));
+  --sheet: calc(100svh - var(--notes-top, 76px));
+  --stride: clamp(206px, 36svh, 380px);
+  --portrait: 0;
+  --edge: clamp(28px, 5.9vw, 126px);
+  --safe: clamp(58px, 10svh, 90px);
   position: relative;
-  height: auto;
+  height: calc(var(--sheet) + var(--slots) * var(--stride));
   background: #fffdf8;
-  border-top: 1px solid var(--line);
 }
-.archive--v9 #manifesto .manifest-sticky.reading-guide {
+.archive--v9 #manifesto .manifest-sticky {
   position: sticky;
-  inset: var(--notes-top, 76px) 0 auto;
-  z-index: 9;
-  overflow: visible;
-  height: var(--guide);
+  top: var(--notes-top,76px);
+  height: var(--sheet);
   min-height: 0;
   display: block;
-  background: #fffdf9;
-  border-bottom: 1px solid #e8e3d9;
+  overflow: hidden;
+  isolation: isolate;
+  background: #fffdf8;
 }
-.archive--v9 #manifesto .reading-guide .wrap,
-.archive--v9 #manifesto .reading-steps {
+.archive--v9 #manifesto .reflection-print {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  mask-image: none;
+  opacity: 1;
+  pointer-events: auto;
+  touch-action: pan-y pinch-zoom;
+}
+.archive--v9 #manifesto .note-guide {
+  position: absolute;
+  inset: clamp(12px, 4svh, 44px) var(--edge) auto;
   display: flex;
   align-items: center;
-  height: 100%;
+  justify-content: space-between;
+  gap: 6px;
+  pointer-events: none;
 }
-.archive--v9 #manifesto .reading-guide .wrap { justify-content: space-between; }
-.archive--v9 #manifesto .reading-steps { flex: 0 1 350px; min-width: 0; }
+.archive--v9 #manifesto .note-topic {
+  color: #67725e;
+  font: 550 clamp(13px, 1.03vw, 17px)/1.3 var(--font-sans);
+  letter-spacing: .015em;
+}
+.archive--v9 #manifesto .note-topic span { font-weight: 450; color: #777564; }
+.archive--v9 #manifesto .cine-skip {
+  pointer-events: auto;
+  min-height: 44px;
+  padding: 4px 5px 4px 13px;
+  font-size: clamp(12px, .93vw, 15px);
+  touch-action: manipulation;
+}
+.archive--v9 #manifesto .cine-skip__arrow { width: 31px; height: 31px; font-size: 16px; }
+.archive--v9 #manifesto .note-copy {
+  --cx: 50%;
+  --cy: 50%;
+  position: absolute;
+  left: var(--cx);
+  top: clamp(calc(var(--safe) + var(--half, 0px)), var(--cy), calc(100% - var(--safe) - var(--half, 0px)));
+  translate: -50% -50%;
+  width: min(49%, 36rem);
+  height: max-content;
+  margin: 0;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+}
+.archive--v9 #manifesto .note-copy:where(#reflection-1,#reflection-4,#reflection-6) {
+  --cx: 69%;
+  width: min(38%, 32rem);
+  text-align: left;
+}
+.archive--v9 #manifesto .note-copy:where(#reflection-3) { --cx: 31%; width: min(40%, 33rem); text-align: left; }
+.archive--v9 #manifesto .note-copy:where(#reflection-0) { --cx: 46%; }
+.archive--v9 #manifesto .note-copy h2 {
+  margin: 0 0 .44em;
+  font: 650 clamp(34px, min(4.48vw, 10svh), 84px)/1.12 var(--font-sans);
+  letter-spacing: var(--tracking-title);
+  color: #2d2c26;
+  text-wrap: balance;
+}
+.archive--v9 #manifesto .note-copy h2:lang(en) {
+  font-size: clamp(32px, min(3.9vw, 8.2svh), 72px);
+  letter-spacing: -.048em;
+}
+.archive--v9 #manifesto .note-passages {
+  display: grid;
+  font-size: clamp(17px, 1.34vw, 23px);
+  line-height: 1.64;
+  color: #494b40;
+}
+.archive--v9 #manifesto .note-passages:lang(zh) { line-height: 1.72; }
+.archive--v9 #manifesto .reflection-passage { grid-area: 1 / 1; align-self: start; opacity: 0; pointer-events: none; user-select: none; }
+.archive--v9 #manifesto .reflection-passage p { margin: 0; }
+.archive--v9 #manifesto .note-copy[data-current],
+.archive--v9 #manifesto .reflection-passage[data-current] { opacity: 1; user-select: text; }
+.archive--v9 #manifesto .note-copy[data-current] h2,
+.archive--v9 #manifesto .reflection-passage[data-current] { pointer-events: auto; }
+.archive--v9 #manifesto .reading-steps {
+  position: absolute;
+  bottom: max(env(safe-area-inset-bottom, 0px), clamp(10px, 2.8svh, 38px));
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0,1fr));
+  width: min(92%, clamp(310px, 26vw, 420px));
+}
 .archive--v9 #manifesto .reading-steps .cine-dot {
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  color: #76766b;
-  font: 500 13px var(--font-mono);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 44px;
+  padding: 0;
   border: 0;
   border-radius: 0;
-  background: none;
+  background: transparent;
   touch-action: manipulation;
 }
 .archive--v9 #manifesto .reading-steps .cine-dot::before {
-  position: absolute;
-  bottom: 4px;
-  width: 0;
+  content: "";
+  width: 14px;
+  height: 2px;
+  border-radius: 2px;
+  background: #bcc3b7;
+}
+.archive--v9 #manifesto .reading-steps .cine-dot[aria-current=step]::before {
+  width: 28px;
   height: 3px;
-  background: #839576;
-  transform: rotate(-3deg);
+  background: linear-gradient(#607657, #607657) left / var(--read) 100% no-repeat #b6c3b0;
 }
-.archive--v9 #manifesto .reading-steps .cine-dot[aria-current=step] { color: #35432d; font-weight: 700; }
-.archive--v9 #manifesto .reading-steps .cine-dot[aria-current=step]::before { width: 22px; }
-.archive--v9 #manifesto .reading-steps .cine-dot::after {
-  bottom: auto;
-  top: calc(100% + 6px);
-  background: #f4ecda;
-  padding: 3px 7px;
+.archive--v9 #manifesto .reading-steps .cine-dot:is(:hover,:focus-visible)::before { background: #536d49; }
+@media (prefers-reduced-motion:no-preference) {
+  .archive--v9 #manifesto .reading-steps .cine-dot[aria-current=step]::before { transition: background-size .3s ease; }
+  .archive--v9 #manifesto .manifest-sticky { --rise: 12px; }
+  .archive--v9 #manifesto .manifest-sticky[data-direction=up] { --rise: -12px; }
+  .archive--v9 #manifesto .note-copy[data-current] h2,
+  .archive--v9 #manifesto .reflection-passage[data-current] { animation: note-arrive .32s cubic-bezier(.23,.76,.22,1) both; }
 }
-.archive--v9 #manifesto .reading-guide .cine-skip {
-  flex: none;
-  justify-content: center;
-  gap: 8px;
-  min-width: 44px;
-  min-height: 44px;
-  font-size: 13px;
-  padding: 0;
-  background: none;
-  border-radius: 0;
-  box-shadow: none;
-  color: #4b5942;
+@keyframes note-arrive {
+  from { opacity: .14; transform: translateY(var(--rise)); }
+  to { opacity: 1; transform: none; }
 }
-.archive--v9 #manifesto .cine-skip span:last-child { font-size: 19px; }
-.archive--v9 #manifesto .reading-spread {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 5%;
-  align-items: start;
-}
-.archive--v9 #manifesto .reflection-print {
-  position: sticky;
-  top: calc(var(--notes-top, 76px) + var(--guide));
-  width: 100%;
-  height: var(--available);
-  mask-image: radial-gradient(ellipse closest-side, black 56%, transparent 104%);
-}
-.archive--v9 #manifesto .reflection-print-inline { display: none; }
-.archive--v9 #manifesto article {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  min-height: min(var(--available), 940px);
-  padding: clamp(56px, 10svh, 120px) 0;
-  scroll-margin-top: calc(var(--notes-top, 76px) + var(--guide));
-}
-.archive--v9 #manifesto article + article { border-top: 1px solid #e3ded1; }
-.archive--v9 #manifesto .note-topic,
+
 .archive--v9 #closing .parting-label {
   color: #98513c;
   font: 400 clamp(15px, 1.26vw, 19px)/1.5 var(--font-hand);
   transform: rotate(-2deg);
   transform-origin: left;
 }
-.archive--v9 #manifesto .note-topic span[lang=en] { color: #776859; }
-.archive--v9 #manifesto article h2,
 .archive--v9 #closing .parting-letter h2 {
   font: 630 clamp(34px, 3.65vw, 58px)/var(--leading-title) var(--font-sans);
   margin: .36em 0 .68em;
@@ -130,10 +182,6 @@
   color: #2c2b26;
   text-wrap: balance;
 }
-.archive--v9 #manifesto .note-passages { max-width: 36em; }
-.archive--v9 #manifesto .note-passages p { margin: 0; }
-.archive--v9 #manifesto .note-passages > p,
-.archive--v9 #manifesto .note-passages p + p { margin-top: 1em; }
 .archive--v9 #manifesto .cine-journal,
 .archive--v9 #closing .footer-contact {
   display: inline-flex;
@@ -168,31 +216,11 @@
 }
 .archive--v9 #closing .footer-signature span:last-child { color: #615547; font-size: 17px; }
 
+.archive--v9 #manifesto .cine-journal { margin-top: .55em; }
 @media (max-width: 850px) {
-  .archive--v9 #about .hero-copy .intro { max-width: 38em; }
-  .archive--v9 #about .hero-copy .intro,
-  .archive--v9 #manifesto .note-passages { font-size: 16px; }
+  .archive--v9 #about .hero-copy .intro { max-width: 38em; font-size: 16px; }
   .archive--v9 #about .intro .about-paths a { line-height: 44px; }
-  .archive--v9 #manifesto.reading-sequence { --guide: 46px; }
-  .archive--v9 #manifesto .reading-guide .wrap { width: min(100% - 14px, 630px); }
-  .archive--v9 #manifesto .reading-spread { display: block; max-width: 600px; }
-  .archive--v9 #manifesto .reflection-print { display: none; }
-  .archive--v9 #manifesto .note-heading { display: flex; align-items: center; justify-content: space-between; width: 100%; }
-  .archive--v9 #manifesto .reflection-print-inline {
-    display: block;
-    width: 41%;
-    height: clamp(88px, 27vw, 142px);
-    mask-image: radial-gradient(ellipse closest-side, #000 58%, transparent 108%);
-  }
-  .archive--v9 #manifesto .note-topic { font-size: 16px; }
-  .archive--v9 #manifesto .note-topic span { white-space: nowrap; }
-  .archive--v9 #manifesto .note-heading { gap: 6px; min-width: 0; }
-  .archive--v9 #manifesto .note-heading .note-topic { flex: none; }
-  .archive--v9 #manifesto .reflection-print-inline { flex-shrink: 1; min-width: 0; }
-  .archive--v9 #manifesto article { min-height: 0; padding: 12px 0 52px; }
-  .archive--v9 #manifesto article h2,
   .archive--v9 #closing .parting-letter h2 { font-size: clamp(29px, 7.8vw, 44px); }
-  .archive--v9 #manifesto article h2 { margin-top: 0; }
   .archive--v9 #closing .footer-main { display: block; margin-bottom: 28px; }
   .archive--v9 #closing .footer-main::before { inset: -60px -4% auto 40%; height: 148px; }
   .archive--v9 #closing .v9-footer-clover {
@@ -209,31 +237,69 @@
   .archive--v9 .nav .press-sound { width: 44px; height: 44px; }
   .archive--v9 .nav .nav-links a { min-width: 44px; text-align: center; }
 }
-@media (max-width: 850px) and (max-height: 480px) {
-  .archive--v9 #manifesto .reflection-print-inline { height: 66px; width: 136px; }
-  .archive--v9 #manifesto article h2,
-  .archive--v9 #closing .parting-letter h2 { font-size: 30px; margin-bottom: .5em; }
-  .archive--v9 #manifesto article { padding: 4px 0 36px; }
-  .archive--v9 #manifesto .reading-guide .wrap { width: calc(100% - 38px); }
+
+@media (max-width: 820px) and (min-height: 491px), (max-width: 519px) {
+  .archive--v9 #manifesto.reading-sequence { --portrait: 1; --safe: 65px; --edge: 5.8vw; }
+  .archive--v9 #manifesto .note-guide { top: 12px; }
+  .archive--v9 #manifesto .note-copy {
+    --cx: 50%;
+    width: min(82%, 29rem);
+    text-align: center;
+  }
+  .archive--v9 #manifesto .note-copy:where(#reflection-1,#reflection-4,#reflection-6) {
+    --cy: 63%;
+    --cx: 50%;
+    width: min(83%, 29rem);
+    text-align: left;
+  }
+  .archive--v9 #manifesto .note-copy h2 { font-size: clamp(30px, 8.7vw, 49px); margin-bottom: .62em; }
+  .archive--v9 #manifesto .note-copy h2:lang(en) { font-size: clamp(28px, 8.25vw, 44px); }
+  .archive--v9 #manifesto .note-passages { font-size: clamp(16px, 4.36vw, 19px); }
+  .archive--v9 #manifesto .reflection-passage p { text-align: left; }
+  .archive--v9 #manifesto .note-copy:where(#reflection-0,#reflection-2,#reflection-5) .reflection-passage p:lang(zh) { text-align: center; text-wrap: balance; }
+  .archive--v9 #manifesto .reading-steps { bottom: max(8px, env(safe-area-inset-bottom, 0px)); }
 }
-@media (max-width: 460px) {
-  .archive--v9 #manifesto .cine-skip span:first-child { display: none; }
+@media (max-height: 670px) {
+  .archive--v9 #manifesto.reading-sequence { --safe: 52px; }
+  .archive--v9 #manifesto .note-guide { top: 4px; }
+  .archive--v9 #manifesto .note-copy h2 { margin-bottom: .38em; }
+  .archive--v9 #manifesto .cine-journal { font-size: 14px; min-height: 40px; margin-top: .25em; }
+  .archive--v9 #manifesto .note-copy h2:lang(en) { font-size: clamp(24px, 7vw, 36px); }
+  .archive--v9 #manifesto .note-passages { font-size: 15px; line-height: 1.49; }
+  .archive--v9 #manifesto .note-passages:lang(zh) { line-height: 1.64; }
+  .archive--v9 #manifesto .reading-steps { bottom: env(safe-area-inset-bottom, 0px); }
 }
-@media (max-width: 380px) {
-  .archive--v9 #manifesto .note-topic span[lang=en] { display: block; font-size: 14px; margin-top: 2px; }
-  .archive--v9 #manifesto .note-topic .topic-divider { display: none; }
+@media (max-height: 490px) {
+  .archive--v9 #manifesto .note-copy { --cx: 50%; --cy: 50%; width: min(78%, 38rem); text-align: center; }
+  .archive--v9 #manifesto .note-copy h2, .archive--v9 #manifesto .note-copy h2:lang(en) { font-size: clamp(21px, 6svh, 28px); }
+  .archive--v9 #manifesto .note-passages { font-size: 14px; line-height: 1.4; }
+  .archive--v9 #manifesto .cine-journal { min-height: 34px; margin-top: .2em; font-size: 14px; }
+  .archive--v9 #manifesto .note-passages:lang(zh) { line-height: 1.5; }
+}
+@media (min-width: 520px) and (max-height: 490px) {
+  .archive--v9 #manifesto.reading-sequence { --compact: 1; }
+  .archive--v9 #manifesto .note-copy:where(#reflection-1,#reflection-4,#reflection-6) {
+    --cx: 64%;
+    width: min(60%, 35rem);
+    text-align: left;
+  }
+}
+@media (min-width: 520px) and (max-height: 340px) {
+  .archive--v9 #manifesto.reading-sequence { --safe: 48px; }
+  .archive--v9 #manifesto .note-copy h2 { margin-bottom: .24em; }
+  .archive--v9 #manifesto .note-passages:lang(en) { line-height: 1.3; }
+  .archive--v9 #manifesto .cine-journal { margin-top: 0; }
 }
 @media (max-width: 360px) {
   .archive--v9 #about .hero-copy h2:lang(en) { font-size: 7vw; }
   .archive--v9 #closing .parting-letter h2:lang(zh) { font-size: 8vw; }
+  .archive--v9 #manifesto .note-topic span { display: none; }
 }
 @media (pointer: coarse) {
   .archive--v9 :is(.nav-right button, .desk-actions > *, .desk-work-links button, .about-paths a, .footer-contact, .cine-journal, .cine-dot, .cine-skip):active {
     color: #a44932;
     opacity: .74;
   }
-  .archive--v9 #manifesto .reading-steps .cine-dot::after { content: none; }
-  .archive--v9 #manifesto .reading-steps .cine-dot { font-size: 14px; }
   .archive--v9 #manifesto .reading-steps .cine-dot:active { background: #e8e4d8; }
 }
 @media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
