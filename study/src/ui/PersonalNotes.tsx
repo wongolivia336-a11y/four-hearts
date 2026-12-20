@@ -15,32 +15,10 @@ type Props = {
 
 const number = (index: number) => String(index + 1).padStart(2, "0");
 
-// A single print follows the reader on desktop. On small screens, drawings
-// live in their own margins so that even a short landscape view can scroll.
-function NotePrint({ scene, reduced, inline }: { scene: number; reduced: boolean; inline?: boolean }) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const ink = useRef<ReturnType<typeof mountManifestInk>>(undefined);
-  const target = useRef(scene);
-  useEffect(() => {
-    target.current = scene;
-    ink.current?.turnTo(scene);
-  }, [scene]);
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const release = () => {
-      ink.current?.destroy();
-      ink.current = undefined;
-    };
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting && canvas.clientWidth) {
-        ink.current ??= mountManifestInk(canvas, target.current, reduced);
-      } else release();
-    }, { rootMargin: "160px 0px" });
-    observer.observe(canvas);
-    return () => { observer.disconnect(); release(); };
-  }, [reduced]);
-  return <canvas ref={canvasRef} className={inline ? "reflection-print-inline" : "reflection-print"} aria-hidden="true" />;
+// On a phone the artwork comes before the column. In a spread they start
+// on the same row. Measure the real inset for scrolling and chapter links.
+function readingTop(nav: Element, guide: HTMLElement, column: HTMLElement) {
+  return nav.getBoundingClientRect().bottom + guide.offsetHeight + column.offsetTop;
 }
 
 export function PersonalNotes({ rootRef, active, reduced, onSkip, onJournalOpen }: Props) {
@@ -48,46 +26,66 @@ export function PersonalNotes({ rootRef, active, reduced, onSkip, onJournalOpen 
   const zh = language === "zh";
   const sectionRef = useRef<HTMLElement>(null);
   const guideRef = useRef<HTMLDivElement>(null);
+  const columnRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const [current, setCurrent] = useState(0);
 
   useEffect(() => {
     const root = rootRef.current, section = sectionRef.current, guide = guideRef.current;
+    const canvas = canvasRef.current, column = columnRef.current;
     const nav = root?.querySelector<HTMLElement>(".nav");
-    if (!active || !root || !section || !guide || !nav) return;
-    const articles = Array.from(section.querySelectorAll<HTMLElement>("article"));
-    let frame = 0;
-    const read = () => {
+    if (!active || !root || !section || !guide || !nav || !canvas || !column) return;
+    const articles = Array.from(column.querySelectorAll("article"));
+    let ink: ReturnType<typeof mountManifestInk>;
+    let frame = 0, chapter = -1;
+    const read = (now: number) => {
       frame = 0;
       const bounds = section.getBoundingClientRect();
-      if (bounds.top > root.clientHeight || bounds.bottom < 0) return;
-      const start = nav.getBoundingClientRect().bottom + guide.offsetHeight;
-      const line = start + (root.clientHeight - start) * .34;
-      const index = articles.findIndex(article => article.getBoundingClientRect().bottom > line);
-      setCurrent(index === -1 ? articles.length - 1 : index);
+      if (bounds.top > root.clientHeight + 80 || bounds.bottom < 0) {
+        ink?.destroy();
+        ink = undefined;
+        return;
+      }
+
+      // A chapter stop is exactly where its heading lands on a numbered tap.
+      // Interpolate between those stops, allowing for different text lengths.
+      const top = readingTop(nav, guide, column);
+      const pages = articles.map(article => article.getBoundingClientRect());
+      const last = pages.length - 1;
+      let i = 0;
+      while (i < last && pages[i].bottom <= top) i++;
+      const page = pages[i];
+      const progress = (top - page.top) / Math.max(1, page.height);
+      const next = progress > .56 && i < last ? i + 1 : i;
+      if (chapter !== next) {
+        chapter = next;
+        setCurrent(next);
+      }
+      ink ??= mountManifestInk(canvas, reduced);
+      ink?.seek(reduced ? next : i + progress, now);
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(read); };
     const observer = new ResizeObserver(() => {
       section.style.setProperty("--notes-top", nav.offsetHeight + "px");
       schedule();
     });
-    observer.observe(nav);
-    observer.observe(section);
-    observer.observe(root);
+    [nav, root, section, guide, ...articles].forEach(element => observer.observe(element));
     root.addEventListener("scroll", schedule, { passive: true });
     schedule();
     return () => {
       root.removeEventListener("scroll", schedule);
       observer.disconnect();
       cancelAnimationFrame(frame);
+      ink?.destroy();
     };
-  }, [rootRef, active, language]);
+  }, [rootRef, active, reduced, language]);
 
   const turnTo = (index: number) => {
-    const root = rootRef.current, guide = guideRef.current;
-    const article = sectionRef.current?.querySelectorAll("article")[index];
+    const root = rootRef.current, guide = guideRef.current, column = columnRef.current;
+    const article = column?.querySelectorAll("article")[index];
     const nav = root?.querySelector(".nav");
-    if (!root || !guide || !article || !nav) return;
-    const delta = article.getBoundingClientRect().top - nav.getBoundingClientRect().bottom - guide.offsetHeight;
+    if (!root || !guide || !column || !article || !nav) return;
+    const delta = article.getBoundingClientRect().top - readingTop(nav, guide, column);
     tactileFeedback("paper");
     root.scrollBy({ top: delta, behavior: reduced || Math.abs(delta) > root.clientHeight * 1.6 ? "instant" : "smooth" });
   };
@@ -112,7 +110,10 @@ export function PersonalNotes({ rootRef, active, reduced, onSkip, onJournalOpen 
         </div>
       </div>
       <div className="wrap reading-spread">
-        <div className="reading-column">
+        <div className="reflection-stage" aria-hidden="true">
+          <canvas ref={canvasRef} className="reflection-print" />
+        </div>
+        <div ref={columnRef} className="reading-column">
           {personalNotes.map(({ topic, title, body }, i) => {
             // The English opening of Learning spans two paragraphs.
             const lead = 1 + body[language].length - Math.min(body.zh.length, body.en.length);
@@ -124,7 +125,6 @@ export function PersonalNotes({ rootRef, active, reduced, onSkip, onJournalOpen 
                     <span>{number(i)} / {topic[language]}</span>
                     {zh && <span lang="en"><span className="topic-divider"> · </span>{topic.en}</span>}
                   </div>
-                  <NotePrint inline scene={i} reduced={reduced} />
                 </div>
                 <h2 id={`note-title-${i}`}>{title[language]}</h2>
                 <div className="note-passages">
@@ -141,7 +141,6 @@ export function PersonalNotes({ rootRef, active, reduced, onSkip, onJournalOpen 
             );
           })}
         </div>
-        <NotePrint scene={current} reduced={reduced} />
       </div>
     </section>
   );

@@ -23,6 +23,7 @@
 /* The navigation is outside the artwork and the scrollable text. */
 .archive--v9 #manifesto.reading-sequence {
   --guide: 54px;
+  --print-inset: 0px;
   --available: calc(100svh - var(--notes-top, 76px) - var(--guide));
   position: relative;
   height: auto;
@@ -32,7 +33,7 @@
 .archive--v9 #manifesto .manifest-sticky.reading-guide {
   position: sticky;
   inset: var(--notes-top, 76px) 0 auto;
-  z-index: 9;
+  z-index: 10;
   overflow: visible;
   height: var(--guide);
   min-height: 0;
@@ -96,14 +97,28 @@
   gap: 5%;
   align-items: start;
 }
-.archive--v9 #manifesto .reflection-print {
+.archive--v9 #manifesto .reading-column { grid-area: 1 / 1; min-width: 0; }
+.archive--v9 #manifesto .reflection-stage {
+  grid-area: 1 / 2;
   position: sticky;
   top: calc(var(--notes-top, 76px) + var(--guide));
+  display: grid;
+  place-items: center;
   width: 100%;
   height: var(--available);
-  mask-image: radial-gradient(ellipse closest-side, black 56%, transparent 104%);
+  min-width: 0;
 }
-.archive--v9 #manifesto .reflection-print-inline { display: none; }
+.archive--v9 #manifesto .reflection-print {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 54vw;
+  /* Override the room's global canvas rule on the gesture target itself. */
+  touch-action: pan-y pinch-zoom;
+  min-width: 0;
+  min-height: 0;
+  mask-image: radial-gradient(ellipse closest-side, black 66%, transparent 105%);
+}
 .archive--v9 #manifesto article {
   display: flex;
   flex-direction: column;
@@ -111,7 +126,7 @@
   justify-content: center;
   min-height: min(var(--available), 940px);
   padding: clamp(56px, 10svh, 120px) 0;
-  scroll-margin-top: calc(var(--notes-top, 76px) + var(--guide));
+  scroll-margin-top: calc(var(--notes-top, 76px) + var(--guide) + var(--print-inset));
 }
 .archive--v9 #manifesto article + article { border-top: 1px solid #e3ded1; }
 .archive--v9 #manifesto .note-topic,
@@ -175,24 +190,12 @@
   .archive--v9 #about .intro .about-paths a { line-height: 44px; }
   .archive--v9 #manifesto.reading-sequence { --guide: 46px; }
   .archive--v9 #manifesto .reading-guide .wrap { width: min(100% - 14px, 630px); }
-  .archive--v9 #manifesto .reading-spread { display: block; max-width: 600px; }
-  .archive--v9 #manifesto .reflection-print { display: none; }
-  .archive--v9 #manifesto .note-heading { display: flex; align-items: center; justify-content: space-between; width: 100%; }
-  .archive--v9 #manifesto .reflection-print-inline {
-    display: block;
-    width: 41%;
-    height: clamp(88px, 27vw, 142px);
-    mask-image: radial-gradient(ellipse closest-side, #000 58%, transparent 108%);
-  }
   .archive--v9 #manifesto .note-topic { font-size: 16px; }
   .archive--v9 #manifesto .note-topic span { white-space: nowrap; }
-  .archive--v9 #manifesto .note-heading { gap: 6px; min-width: 0; }
-  .archive--v9 #manifesto .note-heading .note-topic { flex: none; }
-  .archive--v9 #manifesto .reflection-print-inline { flex-shrink: 1; min-width: 0; }
-  .archive--v9 #manifesto article { min-height: 0; padding: 12px 0 52px; }
+  .archive--v9 #manifesto .note-heading { width: 100%; }
   .archive--v9 #manifesto article h2,
   .archive--v9 #closing .parting-letter h2 { font-size: clamp(29px, 7.8vw, 44px); }
-  .archive--v9 #manifesto article h2 { margin-top: 0; }
+  .archive--v9 #manifesto article h2 { margin-top: .35em; }
   .archive--v9 #closing .footer-main { display: block; margin-bottom: 28px; }
   .archive--v9 #closing .footer-main::before { inset: -60px -4% auto 40%; height: 148px; }
   .archive--v9 #closing .v9-footer-clover {
@@ -209,11 +212,49 @@
   .archive--v9 .nav .press-sound { width: 44px; height: 44px; }
   .archive--v9 .nav .nav-links a { min-width: 44px; text-align: center; }
 }
-@media (max-width: 850px) and (max-height: 480px) {
-  .archive--v9 #manifesto .reflection-print-inline { height: 66px; width: 136px; }
+/* The same print follows all seven notes. The opaque paper covers text
+   passing underneath it, while the fade softens the edge nearest the reader. */
+@media (max-width: 850px) and (min-height: 481px), (max-width: 519px) {
+  .archive--v9 #manifesto.reading-sequence {
+    --print-inset: min(28svh, 62vw, 320px);
+  }
+  .archive--v9 #manifesto .reading-spread { display: block; max-width: 600px; }
+  .archive--v9 #manifesto .reflection-stage {
+    z-index: 9;
+    height: var(--print-inset);
+    background: #fffdf8;
+  }
+  .archive--v9 #manifesto .reflection-stage::after {
+    content: "";
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 14px;
+    background: linear-gradient(#fffdf8, #fffdf800);
+    pointer-events: none;
+  }
+  .archive--v9 #manifesto .reflection-print {
+    max-height: none;
+    mask-image: radial-gradient(ellipse closest-side, black 70%, transparent 105%);
+  }
+  .archive--v9 #manifesto article {
+    justify-content: flex-start;
+    min-height: min(calc(var(--available) - var(--print-inset)), 680px);
+    padding: 22px 0 50px;
+  }
+  .archive--v9 #manifesto :is(#reflection-0,#reflection-3,#reflection-6) .note-heading {
+    display: flex;
+    align-items: center;
+    min-height: 64px;
+    padding-inline-end: 74px;
+  }
+}
+@media (min-width: 520px) and (max-width: 850px) and (max-height: 480px) {
+  .archive--v9 #manifesto .reading-spread { grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr); gap: 3%; }
+  .archive--v9 #manifesto article { padding: 24px 0 36px; }
+  .archive--v9 #manifesto .note-topic span[lang=en] { display: block; font-size: 14px; }
+  .archive--v9 #manifesto .note-topic .topic-divider { display: none; }
   .archive--v9 #manifesto article h2,
   .archive--v9 #closing .parting-letter h2 { font-size: 30px; margin-bottom: .5em; }
-  .archive--v9 #manifesto article { padding: 4px 0 36px; }
   .archive--v9 #manifesto .reading-guide .wrap { width: calc(100% - 38px); }
 }
 @media (max-width: 460px) {

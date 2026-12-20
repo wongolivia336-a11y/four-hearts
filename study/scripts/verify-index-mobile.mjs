@@ -282,13 +282,50 @@ try {
         && p.getBoundingClientRect().left >= 0 && p.getBoundingClientRect().right <= innerWidth + 1);
   })()`;
   check("all seven notes fit in the reading column", await evaluate(readable));
+  const print = await evaluate(`(async () => {
+    const root = document.querySelector("main.archive");
+    const field = document.querySelector(".reflection-print");
+    const note = document.querySelector("#reflection-0");
+    const stage = field.getBoundingClientRect();
+    const first = note.getBoundingClientRect();
+    const pin = document.querySelector(".nav").getBoundingClientRect().bottom + document.querySelector(".reading-guide").offsetHeight;
+    const top = root.scrollTop + first.top - pin - document.querySelector(".reading-column").offsetTop;
+    const ctx = field.getContext("2d");
+    const sample = async fraction => {
+      root.scrollTo({ top: top + first.height * fraction, behavior: "instant" });
+      await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(done))));
+      return ctx.getImageData(0, 0, field.width, field.height).data;
+    };
+    const firstFrame = await sample(.15);
+    const startY = field.getBoundingClientRect().top;
+    const second = await sample(.39);
+    const pinned = Math.abs(startY - pin) < 2 && Math.abs(startY - field.getBoundingClientRect().top) < 2;
+    const reverse = await sample(.15);
+    let changed = 0, mismatch = 0;
+    for (let p = 3; p < second.length; p += 4) {
+      if (Math.abs(firstFrame[p] - second[p]) > 50) changed++;
+      if (Math.abs(firstFrame[p] - reverse[p]) > 50) mismatch++;
+    }
+    return {
+      centered: stage.width > innerWidth * .8 && Math.abs(stage.left + stage.width / 2 - innerWidth / 2) < 2,
+      pinned, changed, mismatch,
+      firstChapter: document.querySelector(".manifest-sticky").dataset.shot === "0"
+    };
+  })()`);
+  check("the phone print stays wide, centered and pinned", print.centered && print.pinned);
+  check("ASCII changes within one chapter and rewinds with the scroll", print.firstChapter && print.changed > 250 && print.mismatch < print.changed * .02);
+  const inkCenter = await center(".reflection-print");
+  const beforeSwipe = await evaluate("document.querySelector('main.archive').scrollTop");
+  await touch(inkCenter.x, inkCenter.y + 56, 0, -112);
+  await sleep(580);
+  check("a swipe starting on the ink scrolls the notes", await evaluate(`document.querySelector('main.archive').scrollTop > ${beforeSwipe} + 40`));
   await tapSelector(".cine-dot:nth-child(3)");
   await waitFor("document.querySelector('.manifest-sticky').dataset.shot === '2'");
-  await waitFor("Math.abs(document.querySelector('#reflection-2').getBoundingClientRect().top - document.querySelector('.reading-guide').getBoundingClientRect().bottom) < 2");
+  await waitFor("Math.abs(document.querySelector('#reflection-2').getBoundingClientRect().top - document.querySelector('.reflection-stage').getBoundingClientRect().bottom) < 2");
   // Learning's opening has two paragraphs in English and one in Chinese.
   const passage = "document.querySelector('#reflection-2 .note-passages > p').getBoundingClientRect().top";
   // Place the reading line inside this paragraph in both languages.
-  const y = await evaluate("Math.round(innerHeight * .36) - 12");
+  const y = await evaluate("Math.round(document.querySelector('.reflection-stage').getBoundingClientRect().bottom) + 4");
   await evaluate(`document.querySelector('main.archive').scrollBy({top:${passage}-${y}, behavior:'instant'})`);
   await waitFor(`Math.abs(${passage} - ${y}) < 2`);
   const lang = await evaluate("document.documentElement.lang");

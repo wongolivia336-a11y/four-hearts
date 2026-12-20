@@ -11,9 +11,14 @@ import "./IndexLanguageSwitch.css";
 function rememberPlace(root: HTMLElement | null) {
   if (!root) return;
   const end = root.scrollHeight - root.clientHeight - root.scrollTop < 1;
-  const line = root.getBoundingClientRect().top + root.clientHeight * .36;
+  let line = root.getBoundingClientRect().top + root.clientHeight * .36;
   const chapters = root.querySelectorAll<HTMLElement>(".v9-page > section[id], .v9-page > footer[id], .v9-page .record[id]");
   const chapter = Array.from(chapters).reverse().find(el => el.getBoundingClientRect().top <= line);
+  // The pinned print takes up part of the reading area on a narrow screen.
+  if (chapter?.id === "manifesto" && chapter.querySelector<HTMLElement>(".reading-column")?.offsetTop) {
+    const field = chapter.querySelector(".reflection-stage");
+    if (field) line = Math.max(line, field.getBoundingClientRect().bottom + 16);
+  }
   const passages = chapter?.querySelectorAll<HTMLElement>("[data-reading]");
   const anchor = passages && Array.from(passages).reverse().find(el => el.getBoundingClientRect().top <= line);
   const place = anchor ?? chapter;

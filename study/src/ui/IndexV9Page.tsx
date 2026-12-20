@@ -940,14 +940,14 @@ function PageStickers({ rootRef, active }: { rootRef: RootRef; active: boolean }
           y = rect.bottom - 24;
         }
         if (object.name === "ear" && sw <= 600) x = rect.left + width * .74;
-      } else if (sw <= 850) {
-        // Attach the three paper cutouts to the illustrated margin of their notes.
+      } else if (object.anchor.querySelector<HTMLElement>(".reading-column")?.offsetTop) {
+        // Leave the moving type clear. Each print belongs to its own heading.
         const index = object.name === "bloom" ? 0 : object.name === "impossible" ? 3 : 6;
-        const margin = object.anchor.querySelector(`#reflection-${index} .reflection-print-inline`)?.getBoundingClientRect();
+        const margin = object.anchor.querySelector(`#reflection-${index} .note-heading`)?.getBoundingClientRect();
         if (!margin?.width) return null;
-        width = Math.min(width, margin.width * .54, margin.height * .76 / aspect);
-        x = margin.right - width * .54;
-        y = margin.top + margin.height * .53;
+        width = Math.min(width, 65, margin.height / aspect);
+        x = margin.right - width * .60;
+        y = margin.top + margin.height * .5;
       } else {
         y = rect.top + rect.height * ({ bloom: .12, impossible: .47, pixelheart: .73 }[object.name] ?? .6);
         x = rect.left + rect.width * (object.name === "pixelheart" ? .64 : .90);
@@ -1169,7 +1169,8 @@ function PageStickers({ rootRef, active }: { rootRef: RootRef; active: boolean }
       viewport = root.clientHeight;
       let changed = false;
       const paperTop = bounds.top - rootBounds.top + root.scrollTop;
-      const guideHeight = root.querySelector<HTMLElement>(".reading-guide")?.offsetHeight ?? 0;
+      const guideHeight = (root.querySelector<HTMLElement>(".reading-guide")?.offsetHeight ?? 0)
+        + (root.querySelector<HTMLElement>(".reading-column")?.offsetTop ?? 0);
       const returnOffset = Math.max(collectionLine + 80, root.clientHeight * .52);
       anchorRects.clear();
       available = [];
@@ -1189,7 +1190,8 @@ function PageStickers({ rootRef, active }: { rootRef: RootRef; active: boolean }
         const repaint = resize || !sticker.ready || sticker.position?.width !== width || sticker.position?.height !== height;
         const previouslyReady = sticker.position != null;
         const spec = STICKER_SPECS.find(item => item.name === sticker.name)!;
-        available.push({ spec, sectionId: sticker.anchor.id, returnScrollTop: scrollY + guide - returnOffset });
+        const landing = Math.max(returnOffset, collectionLine + guide + height * .6 + 16);
+        available.push({ spec, sectionId: sticker.anchor.id, returnScrollTop: scrollY + guide - landing });
         if (resize) sticker.ready = false;
         prepare(sticker);
         canvas.hidden = !sticker.ready;
