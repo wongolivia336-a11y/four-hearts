@@ -10,7 +10,8 @@ import { BentPrint, WorkReel } from "./WorkReel";
 import { DeskPrint } from "./DeskPrint";
 import { useReaderState } from "./useReaderState";
 import { FilmTickets } from "./FilmTicket";
-import { ResumePages } from "./ResumePages";
+import { ResumePages, ResumeSheet } from "./ResumePages";
+import { NamePortrait } from "./NamePortrait";
 import { HEART_PETAL } from "../data/heartPalette";
 import {
   useCallback,
@@ -312,8 +313,12 @@ function EducationFolder({ folder, onOpen }: { folder: EducationFolderData; onOp
   const title = folder.title[language];
   return (
     <div className="folder-unit">
-      <button className="folder-btn" type="button" aria-haspopup="dialog" aria-label={language === "zh" ? `打开${title}教育档案` : `Open ${title} education archive`} data-cursor="folder" onClick={onOpen}>
+      <button className="folder-btn" type="button" aria-haspopup="dialog" aria-label={language === "zh" ? `打开${title}教育档案` : `Open ${title} education archive`} data-cursor="folder" onClick={() => { tactileFeedback("paper"); onOpen(); }}>
         <PaperFolder folder={folder} language={language} />
+        <span className="folder-phone-label">
+          <strong>{language === "en" && folder.id === "tongji" ? "Tongji" : title}</strong>
+          <small>{folder.compactSubtitle[language]}</small>
+        </span>
         <span className="folder-caption"><span>{language === "zh" ? "打开文件夹" : "Open folder"}</span><span aria-hidden="true">↗︎</span></span>
       </button>
     </div>
@@ -806,7 +811,7 @@ function PageStickers({ rootRef, active }: { rootRef: RootRef; active: boolean }
     const nav = root.querySelector<HTMLElement>(".nav");
     let sw = 0, dpr = 1, frame = 0, layoutFrame = 0;
     let lastFrameTime = 0, lastScrollAt = -Infinity, disposed = false;
-    type Placement = { x: number; y: number; width: number; height: number; scrollY: number; top: number; span: number };
+    type Placement = { x: number; y: number; width: number; height: number; guide: number; scrollY: number; top: number; span: number };
     type Prepared = StickerSpec & {
       anchor: HTMLElement; canvas: HTMLCanvasElement; position?: Placement;
       image: HTMLImageElement; backImage: HTMLImageElement;
@@ -901,9 +906,12 @@ function PageStickers({ rootRef, active }: { rootRef: RootRef; active: boolean }
           width = Math.min(width, rect.width * .27, 103 / aspect);
         }
       } else if (object.zone === "heroTop") {
-        if (sw < 600) return null;
-        y = rect.top + (sw < 850 ? 104 : 75);
-        if (sw < 850) width = Math.min(width, (rect.width - 460) * .78);
+        if (sw <= 850) {
+          // Reserve the open end of the contact row for the eyes, clear of the intro.
+          const contact = object.anchor.querySelector(".hero-contact")?.getBoundingClientRect();
+          y = contact ? contact.top + contact.height / 2 : rect.top + 42;
+          x = rect.right - width * .60;
+        } else y = rect.top + 75;
       } else if (object.zone === "heading") {
         y = (headingRect?.top ?? rect.top + 45) + (headingRect?.height ?? 45) * .5;
         // Measure the translated heading and controls, including when the reel
@@ -911,16 +919,36 @@ function PageStickers({ rootRef, active }: { rootRef: RootRef; active: boolean }
         const left = (action?.right ?? rect.left) + 9;
         const right = (pager?.width ? pager.left : rect.right) - 6;
         width = Math.min(width, (right - left) / 1.12);
-        if (width < 46) return null;
-        x = CLAMP(x, left + width * .56, right - width * .56);
+        if (width < 42) {
+          width = 44;
+          x = rect.right - 24;
+          y += (headingRect?.height ?? 44) / 2 + 23;
+        } else x = CLAMP(x, left + width * .56, right - width * .56);
         if (object.name === "cat") y -= width * aspect * .53 + 32;
       } else if (object.zone === "bottom") {
-        if (sw < 600) return null;
-        // On mobile the two index links are flush left.
-        if (object.name === "lens" && !pager?.width) x = rect.right - width * .72;
         y = rect.bottom - 38;
+        if (object.name === "lens") {
+          // Stay above the two film tickets even when they sit side by side.
+          const links = object.anchor.querySelector(".desk-work-links")?.getBoundingClientRect();
+          if (links) y = links.top + links.height / 2;
+          if (sw <= 960) width = Math.min(width, 72, rect.width * .17);
+          if (sw <= 960 || !pager?.width) x = rect.right - width * .62;
+        }
+        if (object.name === "jobs" && sw <= 600) {
+          width = Math.min(width, 72);
+          x = rect.left + width * .69;
+          y = rect.bottom - 24;
+        }
+        if (object.name === "ear" && sw <= 600) x = rect.left + width * .74;
+      } else if (sw <= 850) {
+        // Attach the three paper cutouts to the illustrated margin of their notes.
+        const index = object.name === "bloom" ? 0 : object.name === "impossible" ? 3 : 6;
+        const margin = object.anchor.querySelector(`#reflection-${index} .reflection-print-inline`)?.getBoundingClientRect();
+        if (!margin?.width) return null;
+        width = Math.min(width, margin.width * .54, margin.height * .76 / aspect);
+        x = margin.right - width * .54;
+        y = margin.top + margin.height * .53;
       } else {
-        if (sw < 850) return null;
         y = rect.top + rect.height * ({ bloom: .12, impossible: .47, pixelheart: .73 }[object.name] ?? .6);
         x = rect.left + rect.width * (object.name === "pixelheart" ? .64 : .90);
       }
@@ -992,7 +1020,7 @@ function PageStickers({ rootRef, active }: { rootRef: RootRef; active: boolean }
     };
     const place = (s: Prepared, roll: number, pocket?: DOMRect, elapsed = 0) => {
       const pos = s.position!;
-      const x = paperLeft + pos.x, y = navBottom - pos.top;
+      const x = paperLeft + pos.x, y = navBottom + pos.guide - pos.top;
       const lift = s.lifted ??= makeCanvas();
       if (!lift.parentNode || lift.width !== s.canvas.width) {
         lift.dataset.lift = s.name;
@@ -1039,6 +1067,7 @@ function PageStickers({ rootRef, active }: { rootRef: RootRef; active: boolean }
         // everything between the two destinations across the current page.
         if (distance > span + viewport && s.flightStart == null) {
           s.peel = 1;
+          s.canvas.style.visibility = "hidden";
           bank();
         }
         if (s.peel === 1 && target < 1) {
@@ -1140,6 +1169,7 @@ function PageStickers({ rootRef, active }: { rootRef: RootRef; active: boolean }
       viewport = root.clientHeight;
       let changed = false;
       const paperTop = bounds.top - rootBounds.top + root.scrollTop;
+      const guideHeight = root.querySelector<HTMLElement>(".reading-guide")?.offsetHeight ?? 0;
       const returnOffset = Math.max(collectionLine + 80, root.clientHeight * .52);
       anchorRects.clear();
       available = [];
@@ -1153,12 +1183,13 @@ function PageStickers({ rootRef, active }: { rootRef: RootRef; active: boolean }
           continue;
         }
         const x = anchor.x - bounds.left, y = anchor.y - bounds.top;
-        const scrollY = paperTop + y;
+        const guide = sticker.anchor.id === "manifesto" ? guideHeight : 0;
+        const scrollY = paperTop + y - guide;
         const { width, height } = anchor;
         const repaint = resize || !sticker.ready || sticker.position?.width !== width || sticker.position?.height !== height;
         const previouslyReady = sticker.position != null;
         const spec = STICKER_SPECS.find(item => item.name === sticker.name)!;
-        available.push({ spec, sectionId: sticker.anchor.id, returnScrollTop: scrollY - returnOffset });
+        available.push({ spec, sectionId: sticker.anchor.id, returnScrollTop: scrollY + guide - returnOffset });
         if (resize) sticker.ready = false;
         prepare(sticker);
         canvas.hidden = !sticker.ready;
@@ -1166,7 +1197,7 @@ function PageStickers({ rootRef, active }: { rootRef: RootRef; active: boolean }
         const scale = width / sticker.textureWidth;
         const top = (sticker.inkStart - sticker.th / 2) * scale;
         const span = Math.max(1, (sticker.inkEnd - sticker.inkStart) * scale);
-        sticker.position = { x, y, width, height, scrollY, top, span };
+        sticker.position = { x, y, width, height, guide, scrollY, top, span };
         if (resize || !previouslyReady) {
           releaseLayer(sticker);
           sticker.peel = CLAMP((root.scrollTop + collectionLine - scrollY - top) / span, 0, 1);
@@ -1388,7 +1419,7 @@ function StickerPocket({ rootRef, collected, slots, toggleRef, reduced, arrival 
     eyes: { zh: "眼睛", en: "Eyes" }, bubble: { zh: "泡泡", en: "Bubble" },
     hand: { zh: "指尖", en: "Pointing hand" }, lens: { zh: "放大镜", en: "Magnifying glass" },
     cat: { zh: "小猫", en: "Cat" }, ear: { zh: "耳朵", en: "Ear" },
-    record: { zh: "唱片", en: "Record" }, jobs: { zh: "头像", en: "Portrait" },
+    record: { zh: "唱片", en: "Record" }, jobs: { zh: "乔布斯", en: "Steve Jobs" },
     door: { zh: "小门", en: "Door" }, bloom: { zh: "花", en: "Flower" },
     impossible: { zh: "三角形", en: "Triangle" }, pixelheart: { zh: "像素心", en: "Pixel heart" },
   };
@@ -1512,16 +1543,6 @@ function ResumeButton({ open, onOpen }: { open: boolean; onOpen: () => void }) {
       onClick={() => { setPeek(false); tactileFeedback("paper"); onOpen(); }}>
       {language === "zh" ? "简历" : "Résumé"} <span aria-hidden="true">↗</span>
     </button>
-  );
-}
-
-// Only the two small public proofs belong here. Keep editable source files off the site.
-function ResumeSheets() {
-  return (
-    <span className="resume-sheets" aria-hidden="true">
-      <img width="357" height="505" src="/visuals/resume/page-2.webp" alt="" draggable={false} />
-      <img width="357" height="505" src="/visuals/resume/page-1.webp" alt="" draggable={false} />
-    </span>
   );
 }
 
@@ -1735,9 +1756,9 @@ export function IndexV9Page({ rootRef, active, featuredEntries, allProjectEntrie
       <section id="top" className="wrap desk-intro" aria-labelledby="desk-name">
         <div className="desk-type">
           <p className="desk-hello">{language === "zh" ? "你好，我是" : "Hi, I’m"}</p>
-          <h1 id="desk-name">Olivia Wong</h1>
+          <NamePortrait />
           <p className="desk-bio">{language === "zh"
-            ? <>我在同济读研，工业设计出身。做 <strong>AI 产品</strong>，也写代码。<span className="desk-pause">我关心技术能做什么，更关心有了它，人会怎样生活。</span></>
+            ? <>我在同济读研，工业设计出身。<span className="desk-phrase">做 <strong>AI 产品</strong>，也写代码。</span><span className="desk-pause">我关心技术能做什么，<span className="desk-phrase">更关心有了它，人会怎样生活。</span></span></>
             : <>I studied industrial design. Now I’m at Tongji, designing and coding <strong>AI products</strong>.<span className="desk-pause">I’m curious about what technology can do. I care even more about what it’s like to live with it.</span></>}</p>
           <div className="desk-actions">
             <a href="#works" onClick={(event) => { event.preventDefault(); scrollTo("works"); }}>{language === "zh" ? "看作品" : "View work"} <span aria-hidden="true">↓</span></a>
@@ -1754,20 +1775,10 @@ export function IndexV9Page({ rootRef, active, featuredEntries, allProjectEntrie
           </div>
         </div>
         <DeskPrint enter={startRoomEntry} prepare={onRoomPreload} />
-        <ResumeSheets />
+        <ResumeSheet />
       </section>
-      <IndexDialog open={resumeOpen} title="Olivia Wong · 王心蕊" eyebrow={language === "zh" ? "简历" : "Résumé"} closeLabel={language === "zh" ? "关闭简历" : "Close résumé"} onClose={() => setResumeOpen(null)}>
-        <div className="desk-resume">
-          <div className="desk-resume__contact">
-            <p><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a><a href={`https://github.com/${GITHUB_USER}`} target="_blank" rel="noreferrer">GitHub ↗</a></p>
-          </div>
-          {resumeOpen && <ResumePages />}
-          <section><h3>{copy.educationLabel}</h3><strong>{copy.educationTitle}</strong><p>{copy.educationBody}</p></section>
-          <section><h3>{copy.experienceLabel}</h3><strong>{copy.experienceTitle}</strong><p>{copy.experienceBody}</p></section>
-          <section><h3>{copy.selectedWorkLabel}</h3>
-            {projects.map((entry) => <p key={entry.id}><strong>{projectText(entry, language).title}</strong> · {entry.year}<br />{projectText(entry, language).summary}</p>)}
-          </section>
-        </div>
+      <IndexDialog open={resumeOpen} title={language === "zh" ? "王心蕊 · Olivia Wong" : "Olivia Wong · 王心蕊"} eyebrow={language === "zh" ? "简历" : "Résumé"} closeLabel={language === "zh" ? "关闭简历" : "Close résumé"} onClose={() => setResumeOpen(null)}>
+        {resumeOpen && <ResumePages />}
       </IndexDialog>
       <section id="works" className="wrap desk-works">
         <span id="selected-works" className="section-anchor" aria-hidden="true" />

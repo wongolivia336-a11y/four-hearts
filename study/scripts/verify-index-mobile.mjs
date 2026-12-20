@@ -63,7 +63,7 @@ try {
   await sleep(250);
 
   // Check the original gap between phone and tablet layouts, and both sides of the new wrap.
-  for (const width of [320, 601, 640, 641, 741, 390]) {
+  for (const width of [320, 360, 600, 601, 640, 641, 741, 390]) {
     await send("Emulation.setDeviceMetricsOverride", { width, height: 844, deviceScaleFactor: 1, mobile: true });
     await evaluate("document.fonts.ready.then(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))");
     const tabsFit = await evaluate(`(() => {
@@ -76,9 +76,23 @@ try {
       });
     })()`);
     check(`navigation fits and all tabs are reachable at ${width}px`, tabsFit);
+    check(`three education folders share a row with Zhenru in the middle at ${width}px`, await evaluate(`(() => {
+      const covers = [...document.querySelectorAll('#education .paper-folder')];
+      const rows = covers.map(el => el.getBoundingClientRect());
+      return covers.map(el => el.dataset.tone).join(',') === 'tongji,zhenru,gamma'
+        && rows.every(r => r.width >= 70 && r.left >= 0 && r.right <= innerWidth && Math.abs(r.top - rows[0].top) < 8)
+        && rows[0].right <= rows[1].left && rows[1].right <= rows[2].left;
+    })()`));
   }
   check("the identity is below the sticky navigation", await evaluate("document.querySelector('.desk-hello').getBoundingClientRect().top > document.querySelector('.nav').getBoundingClientRect().bottom"));
   check("the particle bleed does not widen the Index", await evaluate("document.querySelector('main.archive').scrollWidth === document.querySelector('main.archive').clientWidth"));
+  await waitFor("document.querySelectorAll('.v9-paper-stickers canvas:not([hidden])').length === 14");
+  check("the Steve Jobs print is included on mobile", await evaluate("!!document.querySelector('canvas[data-sticker=jobs]:not([hidden])')"));
+  await tapSelector(".name-portrait");
+  await waitFor("document.querySelector('.name-portrait img').naturalWidth && getComputedStyle(document.querySelector('.name-portrait img')).opacity === '1'");
+  check("tapping the name reveals Olivia’s drawing", await evaluate("document.querySelector('.name-portrait').getAttribute('aria-pressed') === 'true'"));
+  await tapSelector(".name-portrait");
+  await waitFor("document.querySelector('.name-portrait').getAttribute('aria-pressed') === 'false'");
   await tapSelector(".desk-explore");
   await waitFor("document.querySelectorAll('.hero-clover [data-leaf]')[1].getAttribute('aria-pressed') === 'true'");
   await sleep(950);
@@ -87,6 +101,15 @@ try {
   await waitFor("document.querySelector('main.archive').scrollTop <= 1");
   await tapSelector(".desk-cv");
   await waitFor("!!document.querySelector('dialog[open] .desk-resume')");
+  await sleep(300);
+  await tapSelector(".resume-original");
+  await waitFor("document.querySelector('.desk-resume .plate-reader[open] img')?.naturalWidth > 0");
+  check("the original résumé matches the preview", await evaluate("document.querySelector('.plate-reader img').src === document.querySelector('.resume-original img').src"));
+  await tapSelector(".plate-reader__bar button:last-of-type");
+  await waitFor("document.querySelector('.plate-reader output').textContent === '160%'");
+  await tapSelector(".plate-reader__bar button:first-child");
+  await waitFor("!document.querySelector('.plate-reader') && !!document.querySelector('dialog[open] .desk-resume')");
+  await sleep(200);
   await tapSelector("dialog[open] .v9-index-dialog__close");
   await waitFor("!document.querySelector('dialog[open]')");
   await tapSelector(".desk-actions a");
@@ -284,6 +307,8 @@ try {
   await sleep(400);
   await tapSelector(".cine-skip"); await sleep(1100);
   check("footer return has a 44px touch target and is unobstructed", await evaluate(`(() => {const b=document.querySelector('.footer-back-top'),r=b.getBoundingClientRect(); return r.width>=44 && r.height>=44 && document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)?.closest('button')===b;})()`));
+  await waitFor("document.querySelectorAll('.v9-sticker-pocket__item').length === 14");
+  check("scrolling to the footer collects the full sticker set", await evaluate("!document.querySelector('.v9-sticker-pocket__items .unprinted')"));
   await tapSelector(".footer-back-top"); await sleep(1500);
   check("footer return reaches the Index top", await evaluate(`document.querySelector('main.archive').scrollTop<=1`));
   check("returning to the top clears the chapter ink", await evaluate("!document.querySelector('.nav-mark [data-printed], .nav-links [aria-current]')"));

@@ -29,3 +29,30 @@
 
 .paper-folder[data-tone="zhenru"] .paper-folder__front path { stroke:#b49880; }
 .paper-folder[data-tone="zhenru"] .paper-folder__back { filter:sepia(.4) drop-shadow(0 4px 4px #85583221); }
+
+/* Three complete folder covers fit across even the narrowest phone.
+   Descriptions move below the paper instead of shrinking inside the flap. */
+@media (max-width: 600px) {
+  .archive--v9 #education .record-content.folder-rail {
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+    align-items:start; min-height:0!important; gap:clamp(9px,3.1vw,18px)!important;
+    padding:28px 0 14px!important; overflow:visible;
+  }
+  .archive--v9 #education .folder-unit { width:100%; max-width:none; min-width:0; }
+  .archive--v9 #education .folder-btn {
+    display:flex; flex-direction:column; align-items:center;
+    width:100%; min-width:0; height:auto!important; min-height:0;
+    transform:none; padding:0; touch-action:manipulation;
+  }
+  .archive--v9 #education .paper-folder { width:100%; height:auto; aspect-ratio:1.12; }
+  .archive--v9 #education .paper-folder__label { display:none; }
+  .archive--v9 #education .folder-caption { display:none; }
+  .folder-phone-label {
+    display:grid; justify-items:center; gap:4px; margin:13px 0 0;
+    width:100%; color:#33352f; text-align:center; text-wrap:balance;
+  }
+  .folder-phone-label strong { font:600 clamp(12px,3.45vw,16px)/1.3 var(--font-sans); }
+  .folder-phone-label small { color:#666657; font:400 clamp(10.5px,3.05vw,13px)/1.45 var(--font-sans); }
+  .archive--v9 #education .folder-btn:active .paper-folder__front { transform:rotateX(-21deg); }
+}
+@media (min-width:601px) { .folder-phone-label { display:none; } }
