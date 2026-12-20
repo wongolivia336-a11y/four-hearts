@@ -1,7 +1,6 @@
 import { TMDB_ATTRIBUTION, films, usingTmdb } from "../data/films";
 import { useLanguage } from "../i18n";
-import { allProjectEntries } from "../data/library";
-import { FilmTicket } from "./FilmTicket";
+import { FilmTickets } from "./FilmTicket";
 import { RoomSheet } from "./Panel";
 
 /**
@@ -12,12 +11,11 @@ export function CinemaPanel() {
   const { copy } = useLanguage();
   const directors = [...new Set(films.map((f) => f.director))];
   const hasArtwork = usingTmdb();
-  const screening = allProjectEntries.find(entry => entry.id === "peekaboo");
 
   return (
     <RoomSheet kicker={copy.cinemaKicker} title={copy.cinemaTitle} description={copy.cinemaBody}>
 
-      {screening && <FilmTicket entry={screening} />}
+      <FilmTickets />
       {directors.map((director) => (
         <section key={director} className="cinema__group">
           <h3 className="cinema__director">{director}</h3>

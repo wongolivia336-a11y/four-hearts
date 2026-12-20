@@ -661,9 +661,13 @@ const projectTextById: Record<string, Record<Language, ProjectText>> = {
     en: { title: "Street Stall", summary: "Run a street food stand. Spread batter, toss rice or draw in hot sugar. The speed of your hand changes what you serve.", tags: ["Game", "Gesture", "Simulation"] },
     zh: { title: "摊上点事儿", summary: "一条可以亲自出摊的小吃街。摊糊、颠锅、画糖画，手上的轻重和快慢都算数。", tags: ["小游戏", "手势", "模拟经营"] },
   },
+  "a-dream": {
+    en: { title: "A Dream on Record", summary: "I was the wife. I opened a door and became a distant relative. Pick a line from my story to enter the film at that moment.", tags: ["Animation", "Fiction", "Sound"] },
+    zh: { title: "记一场梦", summary: "刚才我还是妻子，推开门却成了远房亲戚。我把写下的梦做成动画，点一句原文就能从那里看起。", tags: ["原创动画", "小说", "声音"] },
+  },
   "motion-studies": {
-    en: { title: "Motion Studies", summary: "Three films with sound. A handoff between screens, a swallow following the charge and a letter that remembers just one line.", tags: ["Motion", "Timing", "Interaction"] },
-    zh: { title: "动效实验", summary: "跨屏交接的一瞬、沿光弧飞行的燕子和一封只记住一句话的信。三部有声动效短片。", tags: ["动效", "时序", "交互"] },
+    en: { title: "Motion Studies", summary: "Echo, a 40-second study of a handoff. At 33.54 seconds the phone and watch are both holding the same blue dot.", tags: ["Motion", "Timing", "Interaction"] },
+    zh: { title: "动效实验", summary: "《呼应》记录手机与手表交接的 40 秒。停在 33.54 秒，看两块屏幕如何同时接住一个蓝点。", tags: ["动效", "时序", "交互"] },
   },
   "a-box-of-days": {
     en: { title: "A Box of Days", summary: "I drew a box of chocolates, one for each day. Unwrap one and write about your day inside the wrapper.", tags: ["Calendar", "Drawing", "PWA"] },
@@ -688,6 +692,7 @@ const projectTextById: Record<string, Record<Language, ProjectText>> = {
 };
 
 const linkLabels: Record<string, Record<Language, string>> = {
+  进入放映室: { zh: "进入放映室", en: "Watch here" },
   接着讲: { zh: "接着讲", en: "Take turns" },
   试拼故事: { zh: "试拼故事", en: "Try the story builder" },
   看设计展板: { zh: "看设计展板", en: "View the poster" },

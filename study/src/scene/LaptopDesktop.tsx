@@ -26,8 +26,7 @@ function WebMark() {
   );
 }
 
-// Preserve the first twelve positions. Fill new columns from the top,
-// stopping above the site counter on the last column.
+// Preserve the first twelve positions. The two newer columns fill from the top.
 const defaultIconPosition = (index: number): IconPosition => ({
   x: index < 16 ? 12 + (index < 12 ? index % 3 : 3) * 94 : 376,
   y: 4 + (index < 12 ? Math.floor(index / 3) : index % 4) * 68,
@@ -230,7 +229,7 @@ export function LaptopDesktop({ language }: { language: Language }) {
     }
   }
 
-  const hasReader = (entry: ArchiveEntry) => ["qiaopi", "peekaboo", "psychologist-cafe", "street-stall", "yugo", "motion-studies", "zhenru-temple", "bioaz-agent-workbench", "knock-knock"].includes(entry.id);
+  const hasReader = (entry: ArchiveEntry) => !!entry.screening || ["qiaopi", "psychologist-cafe", "street-stall", "yugo", "motion-studies", "zhenru-temple", "bioaz-agent-workbench", "knock-knock"].includes(entry.id);
   const openApp = (app: AppKind, projectId?: string, fileView: FileView = "all") => {
     if (app === "finder") { setFinderQuery(""); setView(fileView); }
     const project = selectedProject(projectId);
@@ -395,8 +394,8 @@ export function LaptopDesktop({ language }: { language: Language }) {
         onClick={() => openApp("finder", undefined, "sites")}
         title={zh ? "带地球标记的作品可以在线体验" : "Projects with a globe have live previews"}
       >
-        <WebMark />
-        {zh ? "在线预览" : "Live sites"} · {siteCount}
+        <span><WebMark />{siteCount}</span>
+        {zh ? "在线预览" : "Live sites"}
       </button>
       <header className="laptop-os__menubar">
         <button type="button" className="laptop-os__brand" onClick={handleBrandClick} aria-expanded={startOpen} title={zh ? "快速点四下，听听机器的问候" : "Tap four times for a little hello"}>✿ <strong>FOUR HEARTS</strong></button>

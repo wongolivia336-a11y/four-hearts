@@ -33,6 +33,8 @@ export interface ArchiveEntry {
   /** Stable order for the complete project index and Macintosh desktop. */
   portfolioOrder?: number;
   desktopIcon?: string;
+  /** Independent short films get a ticket on the desk and in the cinema. */
+  screening?: { seconds: number; artwork: string };
   featured?: boolean;
   /** Edit only these ranks to reorder the equal Index slots. URLs and the Mac use independent keys. */
   featuredOrder?: number;
@@ -187,6 +189,7 @@ export const library: readonly ArchiveEntry[] = [
   },
   {
     id: "peekaboo",
+    screening: { seconds: 120, artwork: "/portfolio/editions/peekaboo/tree-small.webp" },
     title: "PEEKABOO",
     collection: "make",
     primaryTheme: "play",
@@ -409,11 +412,27 @@ export const library: readonly ArchiveEntry[] = [
     type: "experiment",
     status: "prototype",
     year: 2026,
-    summary: "跨屏交接的一瞬、沿光弧飞行的燕子和一封只记住一句话的信。三部有声动效短片。",
+    summary: "《呼应》记录手机与手表交接的 40 秒。停在 33.54 秒，看两块屏幕如何同时接住一个蓝点。",
     tags: ["Motion", "Timing", "Interaction"],
     portfolioOrder: 19,
     desktopIcon: "/images/projects/icons/mac-1bit/motion-studies.svg",
     links: [],
+  },
+  {
+    id: "a-dream",
+    title: "A Dream on Record",
+    collection: "make",
+    primaryTheme: "play",
+    secondaryThemes: ["keep"],
+    type: "project",
+    status: "published",
+    year: 2026,
+    summary: "刚才我还是妻子，推开门却成了远房亲戚。我把写下的梦做成动画，点一句原文就能从那里看起。",
+    tags: ["Animation", "Fiction", "Sound"],
+    portfolioOrder: 20,
+    desktopIcon: "/images/projects/icons/mac-1bit/a-dream.svg",
+    screening: { seconds: 450, artwork: "/portfolio/editions/dream/art/02-lake-open.png" },
+    links: [{ label: "进入放映室", url: "/portfolio/editions/dream/index.html" }],
   },
   {
     id: "film-shelf",
@@ -446,3 +465,11 @@ export const featuredEntries = visibleEntries
 export const allProjectEntries = visibleEntries
   .filter((entry) => entry.portfolioOrder !== undefined)
   .sort((a, b) => (a.portfolioOrder ?? 99) - (b.portfolioOrder ?? 99));
+
+export const screenings = allProjectEntries
+  .filter((entry): entry is ArchiveEntry & { screening: NonNullable<ArchiveEntry["screening"]> } => !!entry.screening)
+  .reverse();
+
+export function filmTime(seconds: number) {
+  return [Math.floor(seconds / 60), seconds % 60].map(n => String(n).padStart(2, "0")).join(":");
+}

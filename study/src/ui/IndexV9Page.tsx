@@ -9,7 +9,7 @@ import { useTactilePreference } from "../interaction/studyStore";
 import { BentPrint, WorkReel } from "./WorkReel";
 import { DeskPrint } from "./DeskPrint";
 import { useReaderState } from "./useReaderState";
-import { FilmTicket } from "./FilmTicket";
+import { FilmTickets } from "./FilmTicket";
 import { ResumePages } from "./ResumePages";
 import { HEART_PETAL } from "../data/heartPalette";
 import {
@@ -1652,7 +1652,6 @@ export function IndexV9Page({ rootRef, active, featuredEntries, allProjectEntrie
   const chapter = useChapterInk(rootRef, active, reduced);
   const onImageClose = useCallback(() => setImageEntry(null), []);
   const projects = featuredEntries.length ? featuredEntries : allProjectEntries.slice(0, 3);
-  const screening = allProjectEntries.find(entry => entry.id === "peekaboo");
   const journalList = articles;
   const journalReadingLabel = (article: JournalArticle) => {
     if (article.status === "source") return language === "zh" ? "全文在微信" : "Via WeChat";
@@ -1871,7 +1870,7 @@ export function IndexV9Page({ rootRef, active, featuredEntries, allProjectEntrie
           <button type="button" onClick={event => openDirectory("works", event.currentTarget)}>{language === "zh" ? "全部作品" : "All projects"} ({allProjectEntries.length}) ↗</button>
           <button type="button" onClick={() => onQuickReadOpen("work")}>{language === "zh" ? "快速阅读" : "Quick Read"} ↗</button>
         </div>
-        {screening && <FilmTicket entry={screening} onOpen={onProjectOpen} />}
+        <FilmTickets onOpen={onProjectOpen} />
       </section>
       <section id="about" className="wrap hero">
         <div className="hero-copy">

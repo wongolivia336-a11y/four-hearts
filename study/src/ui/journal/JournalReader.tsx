@@ -5,6 +5,8 @@ import type { JournalBody } from "../../data/journalContent";
 import "./JournalReader.css";
 import { useLanguage } from "../../i18n";
 import { LanguageSwitch } from "../LanguageSwitch";
+import { filmTime, screenings } from "../../data/library";
+import { ProjectLink } from "../ProjectLink";
 
 export interface JournalOrigin {
   x: number;
@@ -159,6 +161,7 @@ export function JournalReader({
     return () => { cancelled = true; };
   }, [article.id, article.status, article.body, article.blocks]);
   const sourceOnly = article.status === "source";
+  const film = screenings.find(entry => entry.id === article.id);
   const style = origin
     ? ({
         "--journal-origin-x": `${origin.x}px`,
@@ -215,6 +218,11 @@ export function JournalReader({
             </div>
           )}
           <p className="journal-reader__summary" id="journal-reader-summary">{article.summary[language]}</p>
+          {film && <ProjectLink className="journal-screening" href={film.links[0].url}>
+            <img src="/portfolio/editions/dream/eye.svg" alt="" width="35" height="22" />
+            {language === "zh" ? "看同名动画" : "Watch the animated adaptation"}
+            <time dateTime={`PT${film.screening.seconds}S`}>{filmTime(film.screening.seconds)}</time>
+          </ProjectLink>}
           <div
             className="journal-reader__body"
             lang={prose ? bodyLanguage : language}

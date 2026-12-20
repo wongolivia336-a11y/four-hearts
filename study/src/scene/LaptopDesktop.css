@@ -83,14 +83,16 @@
 .laptop-os__shortcut:is(:hover,:focus-visible) .laptop-os__web-mark { transform: translateY(-2px); }
 .laptop-os .laptop-os__live-link {
   position: absolute;
-  bottom: 43px;
-  right: 13px;
+  bottom: 47px;
+  right: 17px;
   z-index: 5;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 29px;
-  padding: 3px 7px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  width: 60px;
+  gap: 5px;
+  min-height: 47px;
+  padding: 3px 0;
   border: 1px solid #34483d;
   border-radius: 2px;
   background: var(--os-paper);
@@ -98,6 +100,7 @@
   font: 600 10.5px/1 var(--font-sans);
   box-shadow: 2px 2px 0 #34483d;
 }
+.laptop-os__live-link span { display: flex; gap: 4px; align-items: center; }
 .laptop-os .laptop-os__live-link:is(:hover,:focus-visible),
 .laptop-os__finder-sidebar button[aria-pressed="true"] {
   background: #34483d;
