@@ -8,8 +8,8 @@ import { projectText, type Language } from "../i18n";
 import { DESK_FACE } from "../brand/deskFace";
 import "./LaptopDesktop.css";
 
-const SCREEN_WIDTH = 548;
-const SCREEN_HEIGHT = 352;
+export const SCREEN_WIDTH = 548;
+export const SCREEN_HEIGHT = 352;
 const DESKTOP_VIEWPORT = 1024;
 const NOTE_KEY = "four-hearts-desktop-note";
 const SKIN_KEY = "four-hearts-desktop-skin";
@@ -371,6 +371,7 @@ export function LaptopDesktop({ language }: { language: Language }) {
   return (
     <div
       className="laptop-os"
+      style={{ width: SCREEN_WIDTH, height: SCREEN_HEIGHT }}
       data-skin={skin}
       role="application"
       aria-label={zh ? "3D Macintosh 中的 FOUR HEARTS 桌面" : "FOUR HEARTS desktop inside the 3D Macintosh"}
