@@ -1,7 +1,7 @@
 import { Html, RoundedBox } from "@react-three/drei";
-import { createPortal } from "@react-three/fiber";
-import { useEffect, useMemo } from "react";
-import { Mesh, MeshStandardMaterial } from "three";
+import { useFrame } from "@react-three/fiber";
+import { useEffect, useMemo, useRef } from "react";
+import { Matrix4, Mesh, MeshStandardMaterial } from "three";
 import { phoneApps } from "../data/links";
 import { Hotspot } from "../interaction/Hotspot";
 import { useFocusedRoom } from "../interaction/studyStore";
@@ -9,7 +9,7 @@ import { useLanguage, type Language } from "../i18n";
 import { DESK_TOP_Y, layout } from "./layout";
 import { makeAppScreen, makeSiteScreen } from "./theme";
 import { useLocalizedCanvasTexture } from "./useLocalizedCanvasTexture";
-import { LaptopDesktop } from "./LaptopDesktop";
+import { LaptopDesktop, SCREEN_HEIGHT, SCREEN_WIDTH } from "./LaptopDesktop";
 import { eachChiselMaterial, useChiselModelNode } from "./chiselModelNodes";
 import {
   makeChiselKeyboardTexture,
@@ -19,11 +19,83 @@ import { disposeSurfaceMaps, makeAgedABS, makeSatinMetal } from "./textures";
 
 const makePhoneScreen = (language: Language) => makeAppScreen(phoneApps, language);
 
-/**
- * The two screens. These are the objects that will eventually host real DOM
- * via <Html transform> when focused; for now they carry a drawn texture, which
- * is cheap and keeps the overview readable.
- */
+// Drei mounts the interactive DOM next to the canvas. Keep its outer anchor
+// at the canvas origin so only one transform projects the desktop.
+const canvasOrigin = [0, 0];
+const atOrigin = () => canvasOrigin;
+
+// Some mobile compositors parse matrix3d but draw only its affine part.
+// A horizontal perspective divide should halve the desktop's measured width.
+function supportsPerspective(node: HTMLDivElement) {
+  node.style.transform = `matrix3d(1,0,0,${1 / SCREEN_WIDTH},0,1,0,0,0,0,1,0,0,0,0,1)`;
+  return Math.abs(node.getBoundingClientRect().width - SCREEN_WIDTH / 2) < 1;
+}
+
+function desktopTransform(projection: Matrix4, near: number, perspective: boolean) {
+  const m = projection.elements;
+  const w = m[15], dx = m[3] * SCREEN_WIDTH, dy = m[7] * SCREEN_HEIGHT;
+  if (w + Math.min(0, dx) + Math.min(0, dy) <= near) return "scale(0)";
+  if (perspective) {
+    // Project a flat DOM plane, normalizing the top-left corner to w = 1.
+    return `matrix3d(${m[0] / w},${m[1] / w},0,${m[3] / w},${m[4] / w},${m[5] / w},0,${m[7] / w},0,0,1,0,${m[12] / w},${m[13] / w},0,1)`;
+  }
+
+  // On a 2D compositor, anchor the desktop at the projected glass centre.
+  // Using the farthest corner's depth for both axes moves every corner
+  // inward along its ray to the centre, keeping every control on the glass.
+  const x = SCREEN_WIDTH / 2, y = SCREEN_HEIGHT / 2;
+  const center = w + (dx + dy) / 2;
+  const far = w + Math.max(0, dx) + Math.max(0, dy);
+  const cx = (m[0] * x + m[4] * y + m[12]) / center;
+  const cy = (m[1] * x + m[5] * y + m[13]) / center;
+  const a = (m[0] - cx * m[3]) / far, b = (m[1] - cy * m[3]) / far;
+  const c = (m[4] - cx * m[7]) / far, d = (m[5] - cy * m[7]) / far;
+  if (a * d <= b * c) return "scale(0)";
+  return `matrix(${a},${b},${c},${d},${cx - a * x - c * y},${cy - b * x - d * y})`;
+}
+
+function ProjectedDesktop({ display, language }: { display: Mesh; language: Language }) {
+  const surface = useRef<HTMLDivElement>(null);
+  const perspective = useRef<boolean | null>(null);
+  const { local, projection, previous } = useMemo(() => {
+    const geometry = display.geometry;
+    if (!geometry.boundingBox) geometry.computeBoundingBox();
+    const { min, max } = geometry.boundingBox!;
+    // CSS pixels start at the top left. The CRT faces local +Z, with +Y up.
+    const local = new Matrix4()
+      .makeScale((max.x - min.x) / SCREEN_WIDTH, (min.y - max.y) / SCREEN_HEIGHT, 1)
+      .setPosition(min.x, max.y, max.z);
+    return { local, projection: new Matrix4(), previous: new Matrix4() };
+  }, [display]);
+
+  useFrame(({ camera, size }) => {
+    const node = surface.current;
+    if (!node || !size.width || !size.height) return;
+    camera.updateMatrixWorld();
+    display.updateWorldMatrix(true, false);
+    // Compose the camera and screen in JS. Nested CSS perspective layers may
+    // be flattened independently in mobile webviews, leaving the DOM behind.
+    const x = size.width / 2, y = size.height / 2;
+    projection.makeScale(x, -y, 1).setPosition(x, y, 0)
+      .multiply(camera.projectionMatrix)
+      .multiply(camera.matrixWorldInverse)
+      .multiply(display.matrixWorld)
+      .multiply(local);
+    if (projection.equals(previous)) return;
+    previous.copy(projection);
+
+    perspective.current ??= supportsPerspective(node);
+    node.style.transform = desktopTransform(projection, camera.near, perspective.current);
+  });
+
+  return (
+    <Html ref={surface} calculatePosition={atOrigin} zIndexRange={[8, 8]}
+      style={{ transformOrigin: "0 0", transform: "scale(0)", backfaceVisibility: "hidden" }}>
+      <LaptopDesktop language={language} />
+    </Html>
+  );
+}
+
 export function Devices() {
   return (
     <>
@@ -119,17 +191,8 @@ function Macintosh() {
           <meshBasicMaterial map={badge} transparent toneMapped={false} depthWrite={false} />
         </mesh>
         <MacintoshAccessories origin={pos} parentRotation={rotY} />
-        {focused === "laptop" && display && createPortal(
-          <Html
-            transform
-            center
-            position={[0, 0, 0.005]}
-            scale={0.0198}
-            zIndexRange={[8, 2]}
-          >
-            <LaptopDesktop language={language} />
-          </Html>,
-          display,
+        {focused === "laptop" && display instanceof Mesh && (
+          <ProjectedDesktop display={display} language={language} />
         )}
       </group>
     </Hotspot>

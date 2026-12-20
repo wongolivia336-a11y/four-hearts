@@ -1,4 +1,4 @@
-// Run against the Vite preview and an isolated Chromium/Edge debugging target.
+// Run against the Vite dev server and an isolated Chromium/Edge debugging target.
 // STUDY_CDP_PORT=9231 STUDY_URL=http://127.0.0.1:5176/ node scripts/verify-room-mobile.mjs
 import assert from "node:assert/strict";
 
@@ -18,7 +18,8 @@ socket.onmessage = (event) => {
   if (!message.id || !pending.has(message.id)) return;
   const job = pending.get(message.id);
   pending.delete(message.id);
-  message.error ? job.reject(new Error(message.error.message)) : job.resolve(message.result);
+  if (message.error) job.reject(new Error(message.error.message));
+  else job.resolve(message.result);
 };
 const send = (method, params = {}) => new Promise((resolve, reject) => {
   const id = ++sequence;
@@ -58,6 +59,34 @@ const tap = async (selector) => {
   await sleep(250);
 };
 
+const checkMacDisplay = async (view) => {
+  // Project the GLB corners independently of the desktop's CSS transform.
+  const drift = await evaluate(`(async () => {
+    const source = performance.getEntriesByType('resource').find(r => r.name.includes('/@react-three_fiber.js'));
+    const { _roots } = await import(source.name);
+    const canvas = document.querySelector('.room-reveal-surface canvas[data-engine]');
+    const { scene, camera } = _roots.get(canvas).store.getState();
+    const display = scene.getObjectByName('MAC_display_REPLACE_with_existing_React_Html');
+    const { min, max } = display.geometry.boundingBox;
+    const desktop = document.querySelector('.laptop-os');
+    const viewport = canvas.getBoundingClientRect();
+    return Math.max(...[[0,0], [1,0], [1,1], [0,1]].map(([x,y]) => {
+      const corner = min.clone().set(x ? max.x : min.x, y ? min.y : max.y, max.z);
+      const projected = display.localToWorld(corner).project(camera);
+      const probe = document.createElement('span');
+      Object.assign(probe.style, { position: 'absolute', width:'0', height:'0',
+        left: (x * desktop.offsetWidth - desktop.clientLeft) + 'px',
+        top: (y * desktop.offsetHeight - desktop.clientTop) + 'px' });
+      desktop.append(probe);
+      const actual = probe.getBoundingClientRect();
+      probe.remove();
+      return Math.hypot(actual.left - viewport.left - (1 + projected.x) * viewport.width / 2,
+        actual.top - viewport.top - (1 - projected.y) * viewport.height / 2);
+    }));
+  })()`);
+  assert.ok(drift < 1, `Macintosh desktop drifted ${drift}px in ${view}`);
+};
+
 try {
   await send("Page.enable");
   await send("Runtime.enable");
@@ -75,10 +104,12 @@ try {
   await tap(".mac-files-open");
   await until("!!document.querySelector('.mac-files[open]')");
   assert.equal(await evaluate("document.querySelectorAll('[data-mac-file]').length === document.querySelectorAll('.laptop-os__shortcut').length"), true);
-  await tap(".mac-files__views button:last-child");
+  await tap(".mac-files__views button:nth-child(2)");
   await until("!!document.querySelector('.mac-files__live')");
   assert.ok(await evaluate(`Array.from(document.querySelectorAll(".mac-files__live"))
-    .every(a => a.hostname.endsWith(".vercel.app") && a.target === "_blank" && a.relList.contains("noopener"))`));
+    .every(a => (a.hostname.endsWith(".vercel.app") || a.origin === location.origin &&
+      (a.pathname === "/knock-demo/index.html" || a.pathname.startsWith("/portfolio/editions/"))) &&
+      a.target === "_blank" && a.relList.contains("noopener"))`));
   assert.ok(await evaluate("document.querySelectorAll('.mac-files__live').length >= document.querySelectorAll('.laptop-os__shortcut .laptop-os__web-mark').length"));
   await tap(".mac-files__views button:first-child");
   console.log("PASS Mac live previews and files are independently reachable");
@@ -212,10 +243,26 @@ try {
   await focus("laptop");
   await until(`!!document.querySelector('.laptop-os__shortcut')`);
   await sleep(1300);
+  await checkMacDisplay("portrait");
+  await evaluate("window.__studyCameraControls.rotate(.2, -.67, false)");
+  await sleep(500);
+  await checkMacDisplay("tilted portrait");
+  // The first shortcut now opens a project reader. The Projects utility
+  // opens a movable window that should stay on the CRT when rotating.
   await tap(".laptop-os__shortcut");
-  await until(`!!document.querySelector('.laptop-os__window--active')`);
-  assert.equal(await evaluate(`!!document.querySelector('.laptop-os')`), true);
-  console.log("PASS the anchored Macintosh desktop responds to touch");
+  await until("!!document.querySelector('.mac-files[open] .archive__back')");
+  await tap(".mac-files .archive__back");
+  await until("!document.querySelector('.mac-files[open]')");
+  await tap(".laptop-os__utility");
+  await until("!!document.querySelector('.laptop-os__window--active')");
+  for (const [width, height] of [[844, 390], [402, 693]]) {
+    await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 3, mobile: true });
+    await sleep(1200);
+    await checkMacDisplay(`${width}x${height}`);
+    assert.equal(await evaluate("!!document.querySelector('.laptop-os__window--active')"), true);
+  }
+  await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  console.log("PASS Macintosh corners and touch targets follow the camera and phone rotation");
   // A missing WebGL context must leave both the Mac files and Index reachable.
   const { identifier } = await send("Page.addScriptToEvaluateOnNewDocument", { source: `
     const nativeContext = HTMLCanvasElement.prototype.getContext;
