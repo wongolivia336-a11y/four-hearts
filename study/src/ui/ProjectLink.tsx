@@ -79,7 +79,7 @@ function ProjectPreview({ url, dismiss }: { url: string; dismiss: () => void }) 
       </header>
       <div className="project-preview__page">
         {loading && <div role="status">{zh ? "正在打开" : "Opening"} {url.startsWith("/") ? "" : new URL(url).hostname}…</div>}
-        <iframe key={revision} title={title} src={url} allowFullScreen={entry.id === "peekaboo"} referrerPolicy="no-referrer"
+        <iframe key={revision} title={title} src={url} allowFullScreen={!!entry.screening} referrerPolicy="no-referrer"
           sandbox={url.startsWith("/") ? undefined : "allow-scripts allow-same-origin allow-forms allow-popups"}
           onLoad={() => setLoading(false)} />
       </div>

@@ -33,6 +33,7 @@ const KnockCase = lazy(() => import("./KnockCase").then(module => ({ default: mo
 const StudioCase = lazy(() => import("./StudioCase"));
 const PeekabooCase = lazy(() => import("./PeekabooCase"));
 const MotionCase = lazy(() => import("./MotionCase"));
+const DreamCase = lazy(() => import("./DreamCase"));
 const caseReaders: Partial<Record<string, React.ComponentType<{entry: ArchiveEntry}>>> = {
   "zhenru-temple": ZhenruStudy,
   qiaopi: Qiaopi,
@@ -42,6 +43,7 @@ const caseReaders: Partial<Record<string, React.ComponentType<{entry: ArchiveEnt
   yugo: StudioCase,
   "street-stall": StudioCase,
   "motion-studies": MotionCase,
+  "a-dream": DreamCase,
   peekaboo: PeekabooCase,
 };
 
@@ -193,7 +195,7 @@ export function ProjectDetail({
         if (event.key !== "Tab") return;
         const root = event.currentTarget;
         const controls = Array.from(root.querySelectorAll<HTMLElement>(
-          'a[href], button:not([disabled]), video[controls], input:not([disabled]), select:not([disabled]), summary, [tabindex]:not([tabindex="-1"])',
+          'a[href], button:not([disabled]), video[controls], iframe, input:not([disabled]), select:not([disabled]), summary, [tabindex]:not([tabindex="-1"])',
         )).filter((element) => element.offsetParent !== null);
         if (controls.length === 0) return;
         const first = controls[0];

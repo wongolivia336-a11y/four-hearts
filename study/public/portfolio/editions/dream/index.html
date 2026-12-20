@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>记一场梦　A Dream on Record</title>
+<meta name="theme-color" content="#adb7a7">
+<meta name="description" content="先是一个湖。后来是房子，是一床铺得平平整整的练习册。原创动画短片《记一场梦》。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='16' cy='16' rx='15' ry='6' fill='%23b52010'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="screen.css">
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<filter id="inked" width="130%" height="140%" x="-15%" y="-20%">
+<feTurbulence type="fractalNoise" baseFrequency=".34" numOctaves="3" seed="40" result="tooth"/>
+<feDisplacementMap in="SourceGraphic" in2="tooth" scale="5.5" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<filter id="pressed" width="116%" height="132%" x="-8%" y="-16%">
+<feTurbulence type="fractalNoise" baseFrequency=".23" numOctaves="3" seed="24" result="chalk"/>
+<feDisplacementMap in="SourceGraphic" in2="chalk" scale="1.25" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<symbol id="x" viewBox="0 0 22 22"><path d="M2 2L20 20M2 20L20 2" stroke="currentColor" stroke-width="1.8"/></symbol>
+</defs></svg>
+<main>
+ <div class="water" aria-hidden="true"></div>
+ <nav class="top" aria-label="场外">
+  <button id="read" aria-haspopup="dialog" aria-controls="reader"><svg aria-hidden="true" viewBox="0 0 28 26" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M3 22l1-5L18 2l5 4-14 15-6 1ZM6 16l4 4M16 5l5 4M12 23l13-1"/></svg><span data-en="Story">原文</span></button>
+  <button id="pages" aria-haspopup="dialog" aria-controls="notebook"><svg aria-hidden="true" viewBox="0 0 28 26" stroke="currentColor" stroke-width="1.4" fill="none"><path d="M2 4Q8 2 14 6Q19 2 26 4V21Q21 19 14 23Q7 19 2 21ZM14 6V23M5 9L11 10M5 12L10 13M17 10L23 9M17 13L23 12"/></svg><span data-en="Sketches">手稿</span></button>
+  <button class="diary" aria-controls="notes" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 30 26" stroke="currentColor" stroke-width="1.7" fill="none"><path d="M3 3L27 2L28 22L2 23ZM3 7L27 6M3 19L27 18M8 3v4m7-4v4m7-4v4M8 19v4m7-4v4m7-4v4"/><path d="M13 10l5 2-5 3z" fill="currentColor"/></svg><span data-en="Notes">放映手记</span></button>
+ </nav>
+ <section class="cover" aria-label="短片放映">
+  <svg class="eye" aria-hidden="true" viewBox="0 0 116 53" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round">
+   <path d="M6 34Q55 -5 109 34Q52 61 6 34ZM18 29Q50 8 95 27M9 32L3 29M23 23l-7 -7M36 18l-4 -9M49 16l-1 -12M63 15l2 -11M77 18l5 -10M91 22l6 -7M103 29l9 -4M23 41l-5 3M92 41l6 4"/>
+   <path d="M46 18C34 49 82 55 70 18Q56 14 46 18Z" fill="currentColor"/>
+   <ellipse cx="58" cy="33" rx="5" ry="9" fill="#b23622" stroke="none"/><circle cx="61" cy="26" r="2.3" fill="#efe5cb" stroke="none"/>
+  </svg>
+  <div class="epigraph" lang="en">A DREAM ON RECORD</div>
+  <h1 lang="zh-CN" aria-label="记一场梦"><span>记</span><span>一</span><span>场</span><span class="last">梦<svg aria-hidden="true" viewBox="0 0 173 32"><path d="M6 22C67 1 146 6 165 13C177 20 94 31 24 25C-5 22 59 12 118 13 M28 26Q104 34 152 21 M42 13 Q102 3 147 9"/></svg></span></h1>
+  <p class="verse" lang="zh-CN">那些<span>并不存在的目击者</span>——</p>
+  <button id="start" aria-haspopup="dialog" aria-controls="screen"><svg aria-hidden="true" viewBox="0 0 17 18"><path d="M1 0L16 8.6L0 18Z"/></svg><span data-en="Play">放映</span></button>
+  <p class="length"><span data-en="Animation">动画</span><i></i>07′30″</p>
+ </section>
+</main>
+<dialog id="reader" aria-labelledby="reading">
+ <header><button class="close" aria-label="合上原文"><span data-en="Close">合上</span> <svg aria-hidden="true"><use href="#x"/></svg></button><nav aria-label="翻页"><button data-to="one"><span data-en="Part I">上篇</span></button><button data-to="two"><span data-en="Part II">下篇</span></button></nav></header>
+ <article><h2 id="reading" data-en="A Dream on Record">记一场梦</h2><p class="tip"><span data-en="Choose any line to play the film from that moment.">点一句，影片就从这里开始。</span></p>
+  <h3 id="one"><span data-en="Part I">上篇</span></h3>
+  <p class="prose"><small>00:06</small><a class="phrase" data-at="6.16667" href="film.mp4#t=6.16667" data-en="The woman, the one who was the wife, had her objections.">女人——那个作为妻子的女人——对此颇有微词，</a><a class="phrase" data-at="10.41667" href="film.mp4#t=10.41667" data-en="But she murmured them as one does before an act of God.">但那是那种对着不可抗力的低声抱怨。</a></p>
+  <p class="prose"><small>00:14</small><a class="phrase" data-at="14.91667" href="film.mp4#t=14.91667" data-en="And so, on a dusty grey street,">于是，在一个灰扑扑的街头，</a><a class="phrase" data-at="17.83333" href="film.mp4#t=17.83333" data-en="a murder took place.">谋杀发生了。</a></p>
+  <p class="prose"><small>00:20</small><a class="phrase" data-at="20.25" href="film.mp4#t=20.25" data-en="No hatred drove us,">这并非出于仇恨，</a><a class="phrase" data-at="22.25" href="film.mp4#t=22.25" data-en="only a bureaucratic urge to put an error right.">而是出于某种为了纠正错误的官僚主义式的冲动。</a></p>
+  <p class="prose"><small>00:27</small><a class="phrase" data-at="27.16667" href="film.mp4#t=27.16667" data-en="The architect of the plot,">阴谋的主导者，</a><a class="phrase" data-at="29.0" href="film.mp4#t=29.0" data-en="the stranger due to occupy the husband's body, and his kin">连同那个即将占据丈夫身体的陌生人及其眷属，</a><a class="phrase" data-at="33.58333" href="film.mp4#t=33.58333" data-en="were disposed of, just like that.">就这样被清理了。</a></p>
+  <p class="prose"><small>00:36</small><a class="phrase" data-at="36.33333" href="film.mp4#t=36.33333" data-en="At first no law expressly governed the transaction.">关于那桩交易，起初并没有明确的法令。</a></p>
+  <p class="prose"><small>00:40</small><a class="phrase" data-at="40.16667" href="film.mp4#t=40.16667" data-en="Everything was done in half-light,">一切都在半明半暗中进行，</a><a class="phrase" data-at="43.25" href="film.mp4#t=43.25" data-en="like signing a contract before you could make out its terms.">像是在签署一份甚至连条款都没看清的契约。</a></p>
+  <p class="prose"><small>00:47</small><a class="phrase" data-at="47.83333" href="film.mp4#t=47.83333" data-en="The man they called the husband,">那个被称作丈夫的男人——</a><a class="phrase" data-at="50.41667" href="film.mp4#t=50.41667" data-en="if that withering husk could still be called a man,">如果那具日益枯槁的躯壳还能被称为男人的话——</a><a class="phrase" data-at="55.66667" href="film.mp4#t=55.66667" data-en="had consented to some nameless exchange.">接受了某种不可名状的置换。</a></p>
+  <p class="prose"><small>00:58</small><a class="phrase" data-at="58.75" href="film.mp4#t=58.75" data-en="There was no payment. The term was uncertain.">没有报酬，期限不明，</a><a class="phrase" data-at="61.08333" href="film.mp4#t=61.08333" data-en="Five years, perhaps. Perhaps less.">或许是五年，或许更短，</a><a class="phrase" data-at="64.0" href="film.mp4#t=64.0" data-en="He had simply stuffed what little soul he had">他仅仅是将自己那哪怕微弱的灵魂，</a><a class="phrase" data-at="67.41667" href="film.mp4#t=67.41667" data-en="into an even frailer body, one that might give out at any moment.">塞进了一具更为孱弱的、随时可能崩塌的肉体里。</a></p>
+  <p class="prose"><small>01:12</small><a class="phrase" data-at="72.25" href="film.mp4#t=72.25" data-en="It felt less like a conspiracy">这一切与其说是阴谋，</a><a class="phrase" data-at="74.58333" href="film.mp4#t=74.58333" data-en="than a weary bit of paperwork.">不如说是一种疲惫的行政流程。</a></p>
+  <p class="prose"><small>01:17</small><a class="phrase" data-at="77.91667" href="film.mp4#t=77.91667" data-en="As for the pill, that so-called miracle cure,">至于那颗药丸，那所谓的灵丹妙药，</a><a class="phrase" data-at="81.75" href="film.mp4#t=81.75" data-en="when we swallowed it,">当我们吞下它时，</a><a class="phrase" data-at="83.75" href="film.mp4#t=83.75" data-en="it was like swallowing a promise no one had verified.">就像是吞下了一个未经证实的许诺。</a></p>
+  <p class="prose"><small>01:27</small><a class="phrase" data-at="87.5" href="film.mp4#t=87.5" data-en="We linked arms,">我们手挽着手，</a><a class="phrase" data-at="89.25" href="film.mp4#t=89.25" data-en="as though one small intimacy might cancel out our crime.">仿佛这唯一的亲密姿态就能抵消罪恶。</a></p>
+  <p class="prose"><small>01:33</small><a class="phrase" data-at="93.58333" href="film.mp4#t=93.58333" data-en="Then came the long flight.">随后是漫长的逃亡。</a></p>
+  <p class="prose"><small>01:35</small><a class="phrase" data-at="95.66667" href="film.mp4#t=95.66667" data-en="We flew over a dense forest.">我们飞越一片密林，</a><a class="phrase" data-at="98.16667" href="film.mp4#t=98.16667" data-en="Branches like the fingers of a thousand furious little clerks">树枝像无数个愤怒的小官吏的手指，</a><a class="phrase" data-at="102.0" href="film.mp4#t=102.0" data-en="kept lashing me across the face.">不停地抽打在我的脸上，</a><a class="phrase" data-at="104.58333" href="film.mp4#t=104.58333" data-en="The pain was dry and humiliating.">带来一种干燥而羞辱的疼痛。</a></p>
+  <p class="prose"><small>01:48</small><a class="phrase" data-at="108.08333" href="film.mp4#t=108.08333" data-en="The conspirator had sworn">那个阴谋家曾信誓旦旦地宣称，</a><a class="phrase" data-at="111.25" href="film.mp4#t=111.25" data-en="the lake was the perfect place to dump a body.">那个湖是绝佳的投尸点，</a><a class="phrase" data-at="114.16667" href="film.mp4#t=114.16667" data-en="The crocodiles and the dolphins,">那里的鳄鱼和海豚——</a><a class="phrase" data-at="116.33333" href="film.mp4#t=116.33333" data-en="two utterly unrelated creatures, absurdly at home together,">这两种毫不相干的生物荒谬地共存着——</a><a class="phrase" data-at="120.16667" href="film.mp4#t=120.16667" data-en="would take care of everything.">会处理掉一切。</a></p>
+  <p class="prose"><small>02:02</small><a class="phrase" data-at="122.33333" href="film.mp4#t=122.33333" data-en="Even evidence must vanish in the proper order.">哪怕是罪证，也必须符合某种消逝的秩序。</a></p>
+  <p class="prose"><small>02:06</small><a class="phrase" data-at="126.66667" href="film.mp4#t=126.66667" data-en="The first piece sank.">第一块尸块沉下去了，</a><a class="phrase" data-at="129.08333" href="film.mp4#t=129.08333" data-en="Silent. Satisfactory.">悄无声息，令人满意。</a></p>
+  <p class="prose"><small>02:12</small><a class="phrase" data-at="132.33333" href="film.mp4#t=132.33333" data-en="But when we cast down the rest,">然而，当我们抛下剩余的部分时，</a><a class="phrase" data-at="135.58333" href="film.mp4#t=135.58333" data-en="the surface of the lake betrayed us.">湖面背叛了我们。</a></p>
+  <p class="prose"><small>02:17</small><a class="phrase" data-at="137.75" href="film.mp4#t=137.75" data-en="Scarlet bled across the water">那鲜红的颜色在水面上洇开，</a><a class="phrase" data-at="141.08333" href="film.mp4#t=141.08333" data-en="like so many bloodshot eyes">像是一只只充血的眼睛，</a><a class="phrase" data-at="143.58333" href="film.mp4#t=143.58333" data-en="opening wide in terror out in the wilds.">在荒野中惊恐地张开。</a></p>
+  <p class="prose"><small>02:26</small><a class="phrase" data-at="146.66667" href="film.mp4#t=146.66667" data-en="We trembled on the shore.">我们在岸边瑟瑟发抖，</a><a class="phrase" data-at="149.0" href="film.mp4#t=149.0" data-en="Our consciences were quiet.">并非因为道德的谴责，</a><a class="phrase" data-at="151.75" href="film.mp4#t=151.75" data-en="We were afraid that passers-by,">而是因为担心被路人——</a><a class="phrase" data-at="154.08333" href="film.mp4#t=154.08333" data-en="those witnesses who didn't exist,">那些并不存在的目击者——</a><a class="phrase" data-at="156.66667" href="film.mp4#t=156.66667" data-en="might notice the shoddiness of our work.">发现我们手艺的拙劣。</a></p>
+  <p class="prose"><small>02:39</small><a class="phrase" data-at="159.66667" href="film.mp4#t=159.66667" data-en="With a fortune we had plundered and had no use for,">带着那笔搜刮来的、不知用途的巨款，</a><a class="phrase" data-at="163.25" href="film.mp4#t=163.25" data-en="we moved into a slightly larger house.">我们搬进了一个稍大的房子。</a></p>
+  <p class="prose"><small>02:46</small><a class="phrase" data-at="166.66667" href="film.mp4#t=166.66667" data-en="And there, quite suddenly, my identity split.">就在那一刻，身份发生了怪诞的断裂。</a></p>
+  <p class="prose"><small>02:50</small><a class="phrase" data-at="170.66667" href="film.mp4#t=170.66667" data-en="I was no longer the wife with blood on her hands.">我不再是那个双手沾血的妻子，</a><a class="phrase" data-at="173.83333" href="film.mp4#t=173.83333" data-en="I was a distant relative,">我成了一个远房亲戚，</a><a class="phrase" data-at="176.16667" href="film.mp4#t=176.16667" data-en="an awkward bystander.">一个尴尬的旁观者。</a></p>
+  <p class="prose"><small>02:59</small><a class="phrase" data-at="179.0" href="film.mp4#t=179.0" data-en="I pushed the door open.">我推开那扇门，</a><a class="phrase" data-at="181.16667" href="film.mp4#t=181.16667" data-en="From next door came fits of piano playing and sobbing.">隔壁传来断断续续的钢琴声和哭闹声。</a></p>
+  <p class="prose"><small>03:05</small><a class="phrase" data-at="185.75" href="film.mp4#t=185.75" data-en="The little girl">那个小女孩，</a><a class="phrase" data-at="187.5" href="film.mp4#t=187.5" data-en="seemed unspeakably ashamed to have me walk in on her,">因为我的闯入而感到了某种难以言喻的羞耻，</a><a class="phrase" data-at="193.16667" href="film.mp4#t=193.16667" data-en="as though her pain were dirty laundry left in sight.">仿佛她的痛苦是一件不得体的脏衣服。</a></p>
+  <p class="prose"><small>03:20</small><a class="phrase" data-at="200.08333" href="film.mp4#t=200.08333" data-en="I closed the door.">我关上门，</a><a class="phrase" data-at="202.91667" href="film.mp4#t=202.91667" data-en="The crying went on through the wood">哭声便隔着木板继续传来，</a><a class="phrase" data-at="205.66667" href="film.mp4#t=205.66667" data-en="and became the dull background noise of the world.">变成了这个世界沉闷的背景音。</a></p>
+  <p class="prose"><small>03:29</small><a class="phrase" data-at="209.33333" href="film.mp4#t=209.33333" data-en="My hosts, the couple who had once been “us”,">这家主人——那对曾经是“我们”的夫妻——</a><a class="phrase" data-at="212.91667" href="film.mp4#t=212.91667" data-en="kept nothing from me.">对我毫不设防，</a><a class="phrase" data-at="215.08333" href="film.mp4#t=215.08333" data-en="I might have stood with them on that street of murder.">仿佛我也在那个杀人的街头站立过。</a></p>
+  <p class="prose"><small>03:38</small><a class="phrase" data-at="218.75" href="film.mp4#t=218.75" data-en="I opened the door to what they called the child's room.">我推开那个被称作“孩子”的房间的门。</a></p>
+  <p class="prose"><small>03:42</small><a class="phrase" data-at="222.5" href="film.mp4#t=222.5" data-en="What I saw took my breath away more than the murder had.">那一幕比谋杀更令我感到窒息。</a></p>
+  <p class="prose"><small>03:45</small><a class="phrase" data-at="225.41667" href="film.mp4#t=225.41667" data-en="On the bed, that place meant for rest,">床上，那张本该用来休息、</a><a class="phrase" data-at="228.91667" href="film.mp4#t=228.91667" data-en="for dreams, even for dying,">用来做梦、甚至用来死去的床上，</a><a class="phrase" data-at="232.08333" href="film.mp4#t=232.08333" data-en="lay a thicket of notebooks, textbooks and exercise books.">密密麻麻地铺满了本子、书和练习册。</a></p>
+  <p class="prose"><small>03:55</small><a class="phrase" data-at="235.75" href="film.mp4#t=235.75" data-en="They had all been opened and smoothed flat,">它们被摊开得平平整整，</a><a class="phrase" data-at="238.33333" href="film.mp4#t=238.33333" data-en="a shroud of paper pulp">像是一层用纸浆制成的裹尸布，</a><a class="phrase" data-at="241.75" href="film.mp4#t=241.75" data-en="fitted precisely to every inch of the sheet.">严丝合缝地覆盖了每一寸床单。</a></p>
+  <p class="prose"><small>04:05</small><a class="phrase" data-at="245.5" href="film.mp4#t=245.5" data-en="“In the time it took to lay all this out,”">“在这个上面铺展的时间，”</a><a class="phrase" data-at="248.0" href="film.mp4#t=248.0" data-en="I couldn't help pointing out the absurdity,">我忍不住指出这其中的荒谬，</a><a class="phrase" data-at="251.33333" href="film.mp4#t=251.33333" data-en="“you could actually have learnt something.”">“足够用来真正学点什么了。”</a></p>
+  <p class="prose"><small>04:14</small><a class="phrase" data-at="254.75" href="film.mp4#t=254.75" data-en="But the mother,">然而那个母亲，</a><a class="phrase" data-at="256.58333" href="film.mp4#t=256.58333" data-en="with the air of defending some supreme and senseless order,">带着一种维护某种至高无上却又毫无逻辑的秩序的神情，</a><a class="phrase" data-at="261.91667" href="film.mp4#t=261.91667" data-en="objected.">反驳了我。</a></p>
+  <p class="prose"><small>04:24</small><a class="phrase" data-at="264.08333" href="film.mp4#t=264.08333" data-en="She quoted an old saying. It had never sounded so hollow.">她引用了一句古老的、在此刻显得无比空洞的谚语：</a><a class="phrase" data-at="269.0" href="film.mp4#t=269.0" data-en="“Time spent sharpening the axe is no time lost cutting wood.”">“磨刀不误砍柴工。”</a></p>
+  <p class="prose"><small>04:32</small><a class="phrase" data-at="272.58333" href="film.mp4#t=272.58333" data-en="I stood there, looking at that bed of lifeless paper.">我站在那里，看着那一床毫无生气的纸张，</a><a class="phrase" data-at="276.75" href="film.mp4#t=276.75" data-en="I couldn't understand.">无法理解。</a></p>
+  <p class="prose"><small>04:39</small><a class="phrase" data-at="279.0" href="film.mp4#t=279.0" data-en="In this mindless business,">在这个不涉及任何脑力的、</a><a class="phrase" data-at="281.66667" href="film.mp4#t=281.66667" data-en="this mechanical act of putting things in place,">仅仅是关于“摆放”的机械动作里，</a><a class="phrase" data-at="285.08333" href="film.mp4#t=285.08333" data-en="where was the axe hidden? Where did the wood grow?">究竟哪里藏着刀，哪里又长着柴？</a></p>
+  <p class="prose"><small>04:48</small><a class="phrase" data-at="288.75" href="film.mp4#t=288.75" data-en="In that room suffocated by books">在这个被书本窒息的房间里，</a><a class="phrase" data-at="292.83333" href="film.mp4#t=292.83333" data-en="there was neither sleep nor waking.">没有睡眠，亦无醒来。</a></p>
+  <h3 id="two"><span data-en="Part II">下篇</span></h3>
+  <p class="prose"><small>05:02</small><a class="phrase" data-at="302.08333" href="film.mp4#t=302.08333" data-en="The lake was nothing like the desolate place I had imagined.">那个湖并非我想象中的荒凉之地。</a></p>
+  <p class="prose"><small>05:05</small><a class="phrase" data-at="305.25" href="film.mp4#t=305.25" data-en="It teemed with another, filthier kind of life.">相反，它充满了另一种更为肮脏的生机。</a></p>
+  <p class="prose"><small>05:09</small><a class="phrase" data-at="309.91667" href="film.mp4#t=309.91667" data-en="As we skimmed through the air,">就在我们从空中——</a><a class="phrase" data-at="311.91667" href="film.mp4#t=311.91667" data-en="weightless in the way you are only in nightmares,">以那种只有在梦魇中才有的、毫无重力的姿态——</a><a class="phrase" data-at="316.66667" href="film.mp4#t=316.66667" data-en="there were people below us after all.">飞掠而过时，下面并非空无一人。</a></p>
+  <p class="prose"><small>05:19</small><a class="phrase" data-at="319.75" href="film.mp4#t=319.75" data-en="The place was full of covetous eyes.">那里到处是觊觎者。</a></p>
+  <p class="prose"><small>05:22</small><a class="phrase" data-at="322.16667" href="film.mp4#t=322.16667" data-en="Prospectors, developers, speculators from out of town">淘金者、开发商、投机倒把的外地人，</a><a class="phrase" data-at="325.41667" href="film.mp4#t=325.41667" data-en="squatted like vultures in the mud by the lake,">他们像秃鹫一样盘踞在湖边的烂泥里，</a><a class="phrase" data-at="329.08333" href="film.mp4#t=329.08333" data-en="watching every inch of waste ground that might yield gold.">眼睛盯着每一寸可能生出金子的荒地。</a></p>
+  <p class="prose"><small>05:33</small><a class="phrase" data-at="333.0" href="film.mp4#t=333.0" data-en="The instant we let the pieces fall,">就在我们将那些残块抛下的瞬间，</a><a class="phrase" data-at="336.33333" href="film.mp4#t=336.33333" data-en="they looked up.">他们抬起了头。</a></p>
+  <p class="prose"><small>05:38</small><a class="phrase" data-at="338.66667" href="film.mp4#t=338.66667" data-en="Thank heaven for the foul weather.">感谢那糟糕的天气，</a><a class="phrase" data-at="340.83333" href="film.mp4#t=340.83333" data-en="That heavy bank of leaden cloud">那层厚重的、铅灰色的云雾，</a><a class="phrase" data-at="343.91667" href="film.mp4#t=343.91667" data-en="drew a merciful curtain across us in the sky.">像一道仁慈的帷幕遮住了空中的我们。</a></p>
+  <p class="prose"><small>05:48</small><a class="phrase" data-at="348.25" href="film.mp4#t=348.25" data-en="All they saw was the splash,">他们只看到了溅起的水花，</a><a class="phrase" data-at="351.0" href="film.mp4#t=351.0" data-en="the red rings on the water.">只看到了红色的涟漪，</a><a class="phrase" data-at="353.66667" href="film.mp4#t=353.66667" data-en="They never made out the pair of hands reaching down from above.">却没能看清那双从天而降的手。</a></p>
+  <p class="prose"><small>05:57</small><a class="phrase" data-at="357.0" href="film.mp4#t=357.0" data-en="We were invisible sinners,">我们是隐形的罪人，</a><a class="phrase" data-at="359.16667" href="film.mp4#t=359.16667" data-en="murderers with a God's-eye view.">是上帝视角的凶手。</a></p>
+  <p class="prose"><small>06:02</small><a class="phrase" data-at="362.08333" href="film.mp4#t=362.08333" data-en="And yet the law,">然而，法律——</a><a class="phrase" data-at="363.83333" href="film.mp4#t=363.83333" data-en="that vast, sluggish machine that gets in everywhere,">那个庞大、迟钝却又无孔不入的机器——</a><a class="phrase" data-at="367.33333" href="film.mp4#t=367.33333" data-en="ground into motion.">还是启动了。</a></p>
+  <p class="prose"><small>06:09</small><a class="phrase" data-at="369.66667" href="film.mp4#t=369.66667" data-en="Those stupid crocodiles and dolphins had failed us.">那些愚蠢的鳄鱼和海豚没能完成它们的使命。</a></p>
+  <p class="prose"><small>06:14</small><a class="phrase" data-at="374.25" href="film.mp4#t=374.25" data-en="The bodies, the evidence against us,">尸体，那些指控我们的证据，</a><a class="phrase" data-at="377.16667" href="film.mp4#t=377.16667" data-en="rose to the surface in pieces.">残缺不全地浮出了水面。</a></p>
+  <p class="prose"><small>06:19</small><a class="phrase" data-at="379.91667" href="film.mp4#t=379.91667" data-en="Like a pack of keen-nosed hounds,">警察像是一群嗅觉灵敏的猎犬，</a><a class="phrase" data-at="383.08333" href="film.mp4#t=383.08333" data-en="the police soon pieced together who the three dead people were.">迅速拼凑出了那三个死者的身份。</a></p>
+  <p class="prose"><small>06:26</small><a class="phrase" data-at="386.75" href="film.mp4#t=386.75" data-en="Then came something worse.">紧接着，是更可怕的事情。</a></p>
+  <p class="prose"><small>06:29</small><a class="phrase" data-at="389.25" href="film.mp4#t=389.25" data-en="The whispers had spread far beyond that wasteland.">不再是那片荒地上的窃窃私语，</a><a class="phrase" data-at="392.75" href="film.mp4#t=392.75" data-en="We were wanted all over the internet.">而是全网通缉。</a></p>
+  <p class="prose"><small>06:34</small><a class="phrase" data-at="394.83333" href="film.mp4#t=394.83333" data-en="That invisible web of signals">那个看不见的电波网络，</a><a class="phrase" data-at="397.41667" href="film.mp4#t=397.41667" data-en="had turned our crime into a “mystery”.">把我们的罪行变成了某种“神秘事件”。</a></p>
+  <p class="prose"><small>06:41</small><a class="phrase" data-at="401.08333" href="film.mp4#t=401.08333" data-en="Every screen flickered.">每一个屏幕都在闪烁，</a><a class="phrase" data-at="403.5" href="film.mp4#t=403.5" data-en="Every electronic eye was searching.">每一双电子眼睛都在搜寻。</a></p>
+  <p class="prose"><small>06:46</small><a class="phrase" data-at="406.41667" href="film.mp4#t=406.41667" data-en="They didn't know it was us yet.">虽然他们还不知道是我们，</a><a class="phrase" data-at="409.16667" href="film.mp4#t=409.16667" data-en="But we knew.">但我们知道是自己。</a></p>
+  <p class="prose"><small>06:52</small><a class="phrase" data-at="412.16667" href="film.mp4#t=412.16667" data-en="In that slightly roomier rented house,">在那个租来的、稍显宽敞的房子里，</a><a class="phrase" data-at="415.41667" href="film.mp4#t=415.41667" data-en="the air grew thin.">空气变得稀薄。</a></p>
+  <p class="prose"><small>06:57</small><a class="phrase" data-at="417.75" href="film.mp4#t=417.75" data-en="Every knock fell like a hammer on my heart.">每一声敲门声都像是锤子砸在心上。</a></p>
+  <p class="prose"><small>07:02</small><a class="phrase" data-at="422.41667" href="film.mp4#t=422.41667" data-en="My husband and I sat there,">我和丈夫坐在那里，</a><a class="phrase" data-at="424.58333" href="film.mp4#t=424.58333" data-en="guarding a fortune of dubious origin,">守着那笔来路不明的巨款，</a><a class="phrase" data-at="428.33333" href="film.mp4#t=428.33333" data-en="feeling the walls press in.">感觉墙壁正在向内挤压。</a></p>
+  <p class="prose"><small>07:11</small><a class="phrase" data-at="431.08333" href="film.mp4#t=431.08333" data-en="What did we know of the pleasures of a new life?">我们不像是在享受新的生活，</a><a class="phrase" data-at="434.0" href="film.mp4#t=434.0" data-en="We were two prisoners awaiting a death sentence,">倒像是两个等待死刑宣判的囚徒，</a><a class="phrase" data-at="437.66667" href="film.mp4#t=437.66667" data-en="in a cell called home,">在这间名为家的牢房里，</a><a class="phrase" data-at="440.16667" href="film.mp4#t=440.16667" data-en="trembling.">瑟瑟发抖。</a></p>
+  <footer><a download="记一场梦.txt" href="source.txt"><span data-en="Original text (中文) ↓">留存原文 ↓</span></a><a href="Dream.zh.srt" download><span data-en="Captions (中文) ↓">字幕 ↓</span></a><a href="film.en.vtt" download>English CC ↓</a></footer></article>
+</dialog>
+<dialog id="notebook" aria-label="镜头手稿">
+ <header><h2 data-en="Storyboards">记一场梦　／　手稿</h2><button class="close" aria-label="合上手稿"><span data-en="Close">合上</span><svg aria-hidden="true"><use href="#x"/></svg></button></header>
+ <div class="notes">
+  <section class="note"><button class="jump" data-at="181.0"><img src="art/03-piano.png" width="1448" height="1086" loading="lazy" alt="练琴的孩子与走廊远处的门"><span><span data-en="Next door">隔壁</span><small>▶　03:01</small></span></button><p><span data-en="She hears the door. Her eyes turn first, then her face. The door closes. Next door, the same wrong note again.">她听见门响。眼睛先望过来，脸才跟着转。门合上，隔壁又弹错了同一个音。</span></p></section>
+  <section class="note"><button class="jump" data-at="222.33333333333334"><img src="art/01-bedroom.png" width="1448" height="1086" loading="lazy" alt="小床上摊着一床作业，母亲俯身抚平纸角"><span><span data-en="A paper corner">纸角</span><small>▶　03:42</small></span></button><p><span data-en="The mother bends down as if to tuck her child in. Twelve workbooks lie flat. She lifts her hand and a corner curls back up.">母亲俯下身，像要替孩子掖一掖被角。十二本练习册铺得很平。她一松手，纸角又翘了起来。</span></p></section>
+  <section class="note"><button class="jump" data-at="412.0"><img src="art/05-knock.png" width="1448" height="1086" loading="lazy" alt="一线红光从门缝伸向沙发"><span><span data-en="The knock">敲门</span><small>▶　06:52</small></span></button><p><span data-en="At the first knock we look at the door. At the second, at each other. By the third, the red line has reached the tips of our shoes.">第一声，我们看着门。第二声，我们看着彼此。第三声过后，那道红线已经爬到了鞋尖。</span></p></section>
+ </div>
+ <footer><span data-en="Choose a sketch to play its scene.">点击手稿可从对应镜头放映。</span><a href="film.mp4" download="记一场梦.mp4"><span data-en="Save the film ↓">下载短片 ↓</span></a>
+ <div class="score">
+    <div><h3><span data-en="Étude">练习曲</span></h3><p><span data-en="Original score　／　07′30″">《记一场梦》原声　／　07′30″</span></p></div>
+    <audio id="score" preload="none" controls aria-label="只听配乐《练习曲》" src="Study.m4a"></audio>
+    <a href="Study.m4a" download="记一场梦-练习曲.m4a"><span data-en="Save the score ↓">下载配乐 ↓</span></a>
+ </div>
+ <div class="lic"><span data-en="Piano samples by ">钢琴单音来自 </span><a href="https://sfzinstruments.github.io/pianos/salamander/" target="_blank" rel="noreferrer">Alexander Holm · Salamander Grand Piano v3</a><span data-en=", retuned, layered, filtered and mixed. ">，经移调、分层、混音。</span><a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noreferrer">CC BY 3.0</a></div>
+ </footer>
+</dialog>
+<dialog id="notes" aria-labelledby="notes-title">
+ <header>
+  <h2 id="notes-title" data-en="Screening notes">放映手记</h2>
+  <button class="close"><span data-en="Close">合上</span><svg aria-hidden="true"><use href="#x"/></svg></button>
+ </header>
+ <video id="short" controls playsinline preload="none" aria-label="放映手记"></video>
+ <footer>
+  <p data-en="I wrote down a dream, made it into a film, then gave each sentence a door into it.">我把梦写下来，做成了动画。后来，又把每一句话做成了一扇门。</p>
+  <button id="feature"><svg aria-hidden="true" width="14" height="16" viewBox="0 0 17 18" fill="currentColor"><path d="M1 0L16 8.6L0 18Z"/></svg><span data-en="Watch the film">放映正片</span> · 07′30″</button>
+  <a id="download" download data-en="Save the notes · 00′32″ ↓">下载手记 · 00′32″ ↓</a>
+ </footer>
+</dialog>
+<dialog id="screen" aria-label="记一场梦播放器">
+ <video id="film" src="film.mp4" controls preload="none" playsinline aria-label="记一场梦，配乐和中文字幕">
+  <track kind="subtitles" srclang="en" src="film.en.vtt" label="English">
+ </video>
+ <button class="close" aria-label="退出放映"><svg aria-hidden="true"><use href="#x"/></svg><span data-en="Exit">退出</span></button>
+ <div id="failure" role="alert" hidden><span data-en="Could not play the film. ">未能播放视频。</span><a href="film.mp4"><span data-en="Open MP4">直接打开 MP4</span></a></div>
+</dialog>
+<noscript><a class="noscript" href="film.mp4">直接播放《记一场梦》</a></noscript>
+<script src="screen.js" defer></script>
+</body>
+</html>

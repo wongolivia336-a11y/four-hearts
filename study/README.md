@@ -27,6 +27,13 @@ Use `npm run lint` for source checks, `npm run build` for TypeScript and Vite, a
 | Journal | `#index/journal/cocoon` |
 | Room | `#room` |
 
+## Film screenings
+
+- The [screening room](public/portfolio/editions/dream/index.html) for *A Dream on Record* ships with the main site. Open `#index/play/a-dream` from a film ticket or open `#index/journal/a-dream` to start with the story. Both use the same local player.
+- The film runs for 450 seconds. The timed story links and storyboards use the film clock. The 32-second notes are separate, with one edit for each orientation. Keep the original film, the web encode, and the two notes edits distinct when replacing files. Test a cold seek to 02:59 and 03:42, then close playback to verify focus and audio.
+- [Piano credit](public/portfolio/editions/dream/NOTICE.md) and the two font licenses in the screening folder travel with the assets. The English track is a translation for this site.
+- `#index/play/motion-studies` shows *Echo*. Its five stills, time cues, and half-speed toggle all use one 40-second film.
+
 ## Moving between paper and the Room
 
 The [paper desk](src/ui/IndexV9Page.tsx) and the [archive](src/ui/Archive.tsx) work independently of the 3D renderer. The [Room scene](src/scene/RoomScene.tsx) is loaded on demand. Wait for its first committed frame before revealing the scene. Keep the return and work links available while loading and after a failure.
