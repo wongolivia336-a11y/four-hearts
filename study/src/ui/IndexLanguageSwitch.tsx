@@ -6,21 +6,33 @@ import { tactileFeedback } from "../interaction/tactile";
 import { LanguageSwitch } from "./LanguageSwitch";
 import "./IndexLanguageSwitch.css";
 
-// English and Chinese wrap differently. Keep the current chapter at the
-// same screen position, including the exact shot of the long sticky section.
+// Use the first visible reading passage as an anchor, even if the two
+// languages split that passage into different numbers of paragraphs.
 function rememberPlace(root: HTMLElement | null) {
   if (!root) return;
   const end = root.scrollHeight - root.clientHeight - root.scrollTop < 1;
   const line = root.getBoundingClientRect().top + root.clientHeight * .36;
   const chapters = root.querySelectorAll<HTMLElement>(".v9-page > section[id], .v9-page > footer[id], .v9-page .record[id]");
   const chapter = Array.from(chapters).reverse().find(el => el.getBoundingClientRect().top <= line);
-  const before = chapter?.getBoundingClientRect().top;
-  return () => {
+  const passages = chapter?.querySelectorAll<HTMLElement>("[data-reading]");
+  const anchor = passages && Array.from(passages).reverse().find(el => el.getBoundingClientRect().top <= line);
+  const place = anchor ?? chapter;
+  const before = place?.getBoundingClientRect().top;
+  const align = () => {
     if (end) root.scrollTo({ top: root.scrollHeight, behavior: "instant" });
-    else if (chapter && before !== undefined) {
-      const shift = chapter.getBoundingClientRect().top - before;
+    else if (place?.isConnected && before !== undefined) {
+      const shift = place.getBoundingClientRect().top - before;
       if (Math.abs(shift) >= .5) root.scrollBy({ top: shift, behavior: "instant" });
     }
+  };
+  return () => {
+    align();
+    const top = root.scrollTop;
+    // The language attribute and type metrics can settle one layout later.
+    // Respect a reader who has already started scrolling again.
+    requestAnimationFrame(() => {
+      if (root.isConnected && root.scrollTop === top) align();
+    });
   };
 }
 
@@ -54,12 +66,12 @@ export function IndexLanguageSwitch({ rootRef, reduced }: { rootRef: RefObject<H
       });
       restore?.();
     };
+    tactileFeedback("paper");
     if (reduced || !CSS.supports("translate", "0 0") || matchMedia("(prefers-reduced-motion: reduce)").matches) {
       change(null);
       return;
     }
 
-    tactileFeedback("paper");
     const tip = rootRef.current?.querySelector(".language-switch__brush")?.getBoundingClientRect();
     const style = document.documentElement.style;
     if (tip) {

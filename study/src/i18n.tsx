@@ -1,6 +1,7 @@
 /* oxlint-disable react/only-export-components -- this module intentionally owns the language context and its copy helpers. */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type PropsWithChildren } from "react";
 import type { ArchiveEntry, Collection, ContentStatus, ContentType, ThemeId } from "./data/library";
+import { introduction } from "./data/personalNotes";
 import { themeConfig } from "./data/themeConfig";
 import { content, type Section } from "./data/content";
 import type { HotspotId } from "./data/hotspots";
@@ -227,7 +228,7 @@ const translations: Record<Language, Copy> = {
     aboutPathsLabel: "About and archive entries",
     aboutEyebrow: "About me",
     aboutTitle: "AI native, a\u00a0little\u00a0naïve",
-    aboutBody: "The factory floor gave each of us a small part of the job. We got used to introducing ourselves by the part we did. Working with AI, I find I can follow an idea further in either direction.\n\nI want to be an AI-native builder who can decide what’s worth making and see it through. I’m still naïve enough to hope technology can be kind to a body that tires, aches and grows old, and to the little time we have.",
+    aboutBody: introduction.en.join("\n\n"),
     journalEyebrow: "Essays and short fiction",
     journalTitle: "Journal",
     journalDescription: "Some of these pieces began with a question from class or work. A few began with a dream.",
@@ -404,7 +405,7 @@ const translations: Record<Language, Copy> = {
     aboutPathsLabel: "关于与档案入口",
     aboutEyebrow: "关于我",
     aboutTitle: "AI native, a\u00a0little\u00a0naïve",
-    aboutBody: "工业时代把一件事分给许多人做。久而久之，我们也习惯了拿一道工序来介绍自己。和 AI 一起做东西的时候，我发觉自己可以往前、往后，都多走几步。\n\n我想成为一个更全能的 AI-native builder，从判断一件事值不值得做，到亲手把它做完。也想留一点天真，相信技术可以体谅一副会累、会疼、会老的身体，和一个人有限的一生。",
+    aboutBody: introduction.zh.join("\n\n"),
     journalEyebrow: "随笔与小说",
     journalTitle: "Journal 手记",
     journalDescription: "有几篇从课上和实习时没想通的事写起。还有几篇，得从一个梦说起。",
