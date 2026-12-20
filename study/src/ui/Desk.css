@@ -321,16 +321,17 @@
   display:block; margin-top:.48em; font-size:.88em; line-height:1.52;
   color:#5b5c50; max-width:26em; text-wrap:pretty;
 }
-.archive--v9 .desk-bio:lang(en) .desk-pause { text-wrap:balance; }
+.archive--v9 .desk-bio .desk-phrase { display:inline-block; }
+.archive--v9 .desk-bio:lang(en), .archive--v9 .desk-bio:lang(en) .desk-pause { text-wrap:balance; }
 .archive--v9 #about .intro { text-wrap:pretty; }
 .archive--v9 #about .intro a { white-space:nowrap; }
 .archive--v9 .footer-about { text-wrap:pretty; }
 
-/* A little fan of proofs between the introduction and the Macintosh. */
+/* The taped preview and the full-screen reader share the same sheet. */
 .resume-sheets {
   display:block;
   position:relative;
-  aspect-ratio:357 / 505;
+  aspect-ratio:595 / 842;
   pointer-events:none;
   user-select:none;
   isolation:isolate;
@@ -347,8 +348,7 @@
   transform-origin:40% 92%;
   transform:rotate(-6deg);
 }
-.resume-sheets img:first-child { transform:translate(14%, -3%) rotate(9deg); }
-/* The rose highlighter under the button reappears on the first sheet. */
+/* Rose tape matches the highlighter under the button. */
 .resume-sheets::after {
   content:"";
   position:absolute;
@@ -371,10 +371,6 @@
   transform:translate(-4%, 12%) rotate(-4deg) scale(.88);
   transition:opacity .14s, transform .22s ease-in, visibility 0s .23s;
 }
-.desk-intro > .resume-sheets img:first-child {
-  transform:rotate(-2deg);
-  transition:transform .22s ease-in;
-}
 .desk-intro:has(.desk-cv[data-peeking]) > .resume-sheets {
   visibility:visible;
   opacity:1;
@@ -382,13 +378,6 @@
   transition:visibility 0s, opacity .16s ease-out, transform .36s cubic-bezier(.2,.84,.22,1.13);
   transition-delay:.055s;
 }
-.desk-intro:has(.desk-cv[data-peeking]) > .resume-sheets img:first-child {
-  transform:translate(14%, -3%) rotate(9deg);
-  transition:transform .43s .095s cubic-bezier(.2,.9,.25,1.16);
-}
-.desk-resume__contact { display:flex; align-items:center; justify-content:space-between; gap:12px; }
-.desk-resume__contact p { margin:0; display:flex; flex-wrap:wrap; gap:.3em 1.2em; }
-.desk-resume__contact .resume-sheets { flex:none; width:clamp(46px,7vw,55px); margin-right:max(18px,5%); }
 @media(min-width:741px) and (max-width:960px) {
   .desk-intro > .resume-sheets { left:51.5%; width:13.7%; bottom:20%; }
 }
@@ -456,4 +445,40 @@
   .archive--v9 .v9-page .wrap {
     max-width:calc(100% - 2 * max(env(safe-area-inset-left, 0px),env(safe-area-inset-right, 0px)));
   }
+}
+
+/* A second signature occupies the portrait's space, so the bio stays put. */
+.archive--v9 #desk-name .name-portrait {
+  display:inline-flex; align-items:center; vertical-align:top; gap:.2em;
+  max-width:100%; min-height:44px; white-space:nowrap; padding:0; border:0;
+  background:none; font:inherit; letter-spacing:inherit; color:inherit;
+  cursor:pointer; touch-action:manipulation; text-align:left;
+}
+.archive--v9 #desk-name .name-portrait:focus-visible { outline:2px solid #6690a1; outline-offset:6px; }
+.name-portrait > span:lang(zh):first-child { letter-spacing:.012em; font-weight:700; line-height:1.16; }
+.name-portrait__margin { display:grid; place-items:center; position:relative; align-self:stretch; min-width:1.14em; }
+.name-portrait__signature {
+  position:relative; margin-top:.28em; transform:rotate(-7deg);
+  color:#476875; font:400 clamp(15px,.27em,30px)/1.25 var(--font-hand);
+  letter-spacing:.005em;
+}
+.name-portrait__signature:lang(zh) { font-size:clamp(14px,.275em,30px); }
+.name-portrait__signature svg { position:absolute; left:-2%; top:99%; width:104%; height: .36em; color:#76c7e6; }
+.name-portrait__margin img {
+  position:absolute; width:1.22em; max-width:none; height:auto;
+  opacity:0; transform:translateY(.08em) rotate(-14deg) scale(.72);
+  border-radius:50%; box-shadow:0 2px 5px #2746581c, 0 7px 19px #35577713;
+  pointer-events:none;
+}
+.name-portrait[aria-pressed=true] .name-portrait__signature { opacity:0; }
+.name-portrait[aria-pressed=true] img { opacity:1; transform:rotate(5deg); }
+@media (prefers-reduced-motion:no-preference) {
+  .name-portrait__signature { transition:opacity .13s ease; }
+  .name-portrait__margin img { transition:opacity .17s ease, transform .38s cubic-bezier(.2,.87,.26,1.32); }
+}
+@media (max-width:600px) {
+  .archive--v9 #desk-name .name-portrait { gap:.26em; }
+  .archive--v9 #desk-name { margin-bottom:.34em; }
+  .name-portrait__margin img { width:1.32em; }
+  .archive--v9 #experience.record { padding-bottom:82px; }
 }

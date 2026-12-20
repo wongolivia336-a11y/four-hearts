@@ -1,4 +1,4 @@
-export type EducationFolderId = "tongji" | "gamma" | "zhenru";
+export type EducationFolderId = "tongji" | "zhenru" | "gamma";
 
 type Localized = { readonly zh: string; readonly en: string };
 
@@ -15,6 +15,7 @@ export type EducationFolder = {
   readonly id: EducationFolderId;
   readonly title: Localized;
   readonly subtitle: Localized;
+  readonly compactSubtitle: Localized;
   readonly files: readonly EducationFile[];
 };
 
@@ -24,6 +25,7 @@ export const educationFolders: readonly EducationFolder[] = [
     id: "tongji",
     title: { zh: "同济大学", en: "Tongji University" },
     subtitle: { zh: "人工智能与数据设计", en: "AI & Data Design" },
+    compactSubtitle: { zh: "AI 与数据设计", en: "AI & Data Design" },
     files: [
       {
         id: "ai-data-design",
@@ -50,32 +52,10 @@ export const educationFolders: readonly EducationFolder[] = [
     ],
   },
   {
-    id: "gamma",
-    title: { zh: "Gamma QGIS", en: "Gamma QGIS" },
-    subtitle: { zh: "大学路 · 街道智能体", en: "Daxue Road · street agents" },
-    files: [
-      {
-        id: "university-road",
-        title: { zh: "大学路", en: "Daxue Road" },
-        meta: { zh: "街道研究 · Grasshopper", en: "Street study · Grasshopper" },
-        cardMeta: { zh: "街道研究", en: "Street study" },
-        description: { zh: "大学路在地图上清清楚楚。要是把沿街闲逛的人走过的路也画上去，这里拐个弯，那里又折回来，同一段街就有了许多种画法。", en: "I can pick out Daxue Road on a map at a glance. If I traced the paths of people strolling along it, turning a corner here or doubling back there, I’d have a different drawing of the same street for every walker." },
-        image: "/visuals/quick-read/education/university-road-agents.png",
-      },
-      {
-        id: "street-agents",
-        title: { zh: "街道智能体", en: "Street agents" },
-        meta: { zh: "概念探索 · 空间研究", en: "Concept exploration · spatial research" },
-        cardMeta: { zh: "概念探索", en: "Concept study" },
-        description: { zh: "在 Grasshopper 里，我想试着让两个智能体从大学路的同一头出发。一个赶时间，一个闲逛，看看它们的路线从哪里开始分岔。", en: "I wanted to try drawing these walks in Grasshopper. Suppose two agents set out from the same end of Daxue Road, one in a hurry, the other out for a stroll. Where would their paths part?" },
-        image: "/visuals/quick-read/education/university-road-agents.png",
-      },
-    ],
-  },
-  {
     id: "zhenru",
     title: { zh: "真如寺", en: "Zhenru Temple" },
     subtitle: { zh: "错位的中心 · 建筑研究", en: "Displaced Centers" },
+    compactSubtitle: { zh: "建筑研究", en: "Architecture" },
     files: [
       {
         id: "zhenru-lecture",
@@ -107,6 +87,30 @@ export const educationFolders: readonly EducationFolder[] = [
           zh: "旧照片里的大殿，比今天多了一圈廊檐。1894 至 1897 年间，大殿扩成五开间重檐。1963 至 1964 年大修，拆去下檐，恢复三开间单檐。至于当年为什么要添这一圈，照片里看不出来。",
           en: "Old photographs show a second tier of eaves around the hall. The expansion of 1894–1897 added it and widened the hall to five bays. The 1963–1964 restoration removed it and brought the hall back to three bays. The photographs can’t tell us why it was added.",
         },
+      },
+    ],
+  },
+  {
+    id: "gamma",
+    title: { zh: "Gamma QGIS", en: "Gamma QGIS" },
+    subtitle: { zh: "大学路 · 街道智能体", en: "Daxue Road · street agents" },
+    compactSubtitle: { zh: "街道智能体", en: "Street agents" },
+    files: [
+      {
+        id: "university-road",
+        title: { zh: "大学路", en: "Daxue Road" },
+        meta: { zh: "街道研究 · Grasshopper", en: "Street study · Grasshopper" },
+        cardMeta: { zh: "街道研究", en: "Street study" },
+        description: { zh: "大学路在地图上清清楚楚。要是把沿街闲逛的人走过的路也画上去，这里拐个弯，那里又折回来，同一段街就有了许多种画法。", en: "I can pick out Daxue Road on a map at a glance. If I traced the paths of people strolling along it, turning a corner here or doubling back there, I’d have a different drawing of the same street for every walker." },
+        image: "/visuals/quick-read/education/university-road-agents.png",
+      },
+      {
+        id: "street-agents",
+        title: { zh: "街道智能体", en: "Street agents" },
+        meta: { zh: "概念探索 · 空间研究", en: "Concept exploration · spatial research" },
+        cardMeta: { zh: "概念探索", en: "Concept study" },
+        description: { zh: "在 Grasshopper 里，我想试着让两个智能体从大学路的同一头出发。一个赶时间，一个闲逛，看看它们的路线从哪里开始分岔。", en: "I wanted to try drawing these walks in Grasshopper. Suppose two agents set out from the same end of Daxue Road, one in a hurry, the other out for a stroll. Where would their paths part?" },
+        image: "/visuals/quick-read/education/university-road-agents.png",
       },
     ],
   },
