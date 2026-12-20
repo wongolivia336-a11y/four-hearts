@@ -1,3 +1,4 @@
+import { tactileFeedback } from "../interaction/tactile";
 import { useEffect, useLayoutEffect, useId, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 
 export type IndexSectionKind = "works" | "journal" | "experience" | "education";
@@ -23,7 +24,7 @@ export function IndexSectionAction({
       aria-label={label}
       aria-haspopup="dialog"
       title={label}
-      onClick={onClick}
+      onClick={() => { tactileFeedback("paper"); onClick(); }}
     >
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         {kind === "works" && <>
@@ -51,6 +52,7 @@ export function IndexFooterClover({ label, children }: { label: string; children
   }, []);
 
   const turn = () => {
+    tactileFeedback("tick");
     setSpark((value) => value + 1);
     setTurning(true);
     if (resetRef.current !== null) window.clearTimeout(resetRef.current);

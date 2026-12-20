@@ -109,6 +109,7 @@ function playMechanicalFeedback(kind: TactileFeedback) {
   if (!context) return;
 
   const schedule = () => {
+    if (currentTactileMuted()) return;
     if (kind === "press") schedulePress(context);
     else if (kind === "paper") schedulePaper(context);
     else scheduleTick(context);
@@ -137,7 +138,9 @@ export function tactileFeedback(kind: TactileFeedback, muted = currentTactileMut
   }
 
   if (typeof navigator !== "undefined") {
-    navigator.vibrate?.(kind === "press" ? 9 : 3);
+    // Some embedded browsers expose vibration but block it by policy.
+    const duration = kind === "press" ? 10 : kind === "paper" ? 7 : 4;
+    try { navigator.vibrate?.(duration); } catch { /* Keep the sound and visual cue. */ }
   }
-  playMechanicalFeedback(kind);
+  try { playMechanicalFeedback(kind); } catch { /* Feedback must never interrupt navigation. */ }
 }

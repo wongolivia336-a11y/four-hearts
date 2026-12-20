@@ -249,6 +249,35 @@ try {
   await tapSelector(".nav-links a:nth-child(2)"); await sleep(800);
   check("the background control works on a deliberate second tap", await evaluate(`Math.abs(document.querySelector('#journal').getBoundingClientRect().top - document.querySelector('.nav').getBoundingClientRect().bottom)<24`));
   await scrollTo("#manifesto");
+  const readable = `(() => {
+    const notes = [...document.querySelectorAll("#manifesto article")];
+    const copy = [...document.querySelectorAll("#about .intro p, #manifesto article p, #closing p")];
+    return notes.length === 7 && notes.every(n => n.querySelectorAll("p").length >= 2)
+      && document.querySelectorAll("#about .intro p").length === 5
+      && notes.at(-1).getBoundingClientRect().bottom <= document.querySelector("#closing").getBoundingClientRect().top + 1
+      && copy.every(p => p.clientHeight > 0 && p.scrollHeight <= p.clientHeight + 1
+        && p.getBoundingClientRect().left >= 0 && p.getBoundingClientRect().right <= innerWidth + 1);
+  })()`;
+  check("all seven notes fit in the reading column", await evaluate(readable));
+  await tapSelector(".cine-dot:nth-child(3)");
+  await waitFor("document.querySelector('.manifest-sticky').dataset.shot === '2'");
+  await waitFor("Math.abs(document.querySelector('#reflection-2').getBoundingClientRect().top - document.querySelector('.reading-guide').getBoundingClientRect().bottom) < 2");
+  // Learning's opening has two paragraphs in English and one in Chinese.
+  const passage = "document.querySelector('#reflection-2 .note-passages > p').getBoundingClientRect().top";
+  // Place the reading line inside this paragraph in both languages.
+  const y = await evaluate("Math.round(innerHeight * .36) - 12");
+  await evaluate(`document.querySelector('main.archive').scrollBy({top:${passage}-${y}, behavior:'instant'})`);
+  await waitFor(`Math.abs(${passage} - ${y}) < 2`);
+  const lang = await evaluate("document.documentElement.lang");
+  const changeLanguage = async (before) => {
+    const top = await evaluate(passage);
+    await tapSelector(".nav .language-switch__toggle");
+    await waitFor(`document.documentElement.lang !== "${before}" && !document.querySelector('.v9-language-wipe')`);
+    check("changing language keeps the same passage in view", Math.abs(await evaluate(passage) - top) < 2);
+  };
+  await changeLanguage(lang);
+  check("translated notes fit in the reading column", await evaluate(readable));
+  await changeLanguage(await evaluate("document.documentElement.lang"));
   await tapSelector(".cine-dot:nth-child(7)");
   await waitFor("document.querySelector('.manifest-sticky').dataset.shot === '6'");
   check("the final story step is reachable beside the sticker pocket", await evaluate("document.querySelector('.cine-dot:last-child').getAttribute('aria-current') === 'step'"));

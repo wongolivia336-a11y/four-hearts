@@ -74,7 +74,8 @@ export function AboutLinks({ projects, articles, children }: Props) {
   useLayoutEffect(() => {
     const el = tip.current;
     if (!anchor || !el) return;
-    const paragraph = anchor.closest("p")!;
+    const paragraph = anchor.closest(".intro");
+    if (!paragraph) return;
     const heading = paragraph.previousElementSibling;
     const contact = paragraph.nextElementSibling?.querySelector("a:last-of-type");
     const nav = paragraph.closest(".archive--v9")?.querySelector(".nav");
@@ -101,7 +102,7 @@ export function AboutLinks({ projects, articles, children }: Props) {
         if (icons && besideIcons) left = Math.max(left, icons.right + edge);
       } else {
         // A short landscape viewport may only have room next to this line.
-        const up = p.top - edge - el.offsetHeight;
+        const up = a.top - edge - el.offsetHeight;
         const near = a.top - safeTop > innerHeight - a.bottom ? a.top - edge - el.offsetHeight : a.bottom + edge;
         top = up >= safeTop ? up : Math.max(edge, Math.min(near, innerHeight - el.offsetHeight - edge));
       }
@@ -137,11 +138,11 @@ export function AboutLinks({ projects, articles, children }: Props) {
   }, [anchor, id]);
 
   return <>
-    <p className="intro"
+    <div className="intro"
       onPointerOver={e => { if (e.pointerType !== "touch") show(e.target); }}
       onPointerOut={e => { if (e.target instanceof HTMLAnchorElement) leave(); }}
       onFocus={e => { if (e.target.matches(":focus-visible")) show(e.target); }}
-      onClick={hide} onBlur={hide}>{children}</p>
+      onClick={hide} onBlur={hide}>{children}</div>
     {anchor && createPortal(
       <div className="about-glimpse" ref={tip} id={id} role="tooltip"
         onPointerEnter={() => window.clearTimeout(timer.current)} onPointerLeave={leave}>

@@ -13,7 +13,6 @@ import { FilmTickets } from "./FilmTicket";
 import { ResumePages } from "./ResumePages";
 import { HEART_PETAL } from "../data/heartPalette";
 import {
-  Fragment,
   useCallback,
   useEffect,
   useId,
@@ -40,7 +39,8 @@ import { ContactLinks } from "./ContactLinks";
 import { IndexLanguageSwitch } from "./IndexLanguageSwitch";
 import { IndexDialog, IndexFooterClover, IndexSectionAction } from "./IndexV9Interactions";
 import { coast, settle, wheelKick, wheelPixels } from "./cloverMotion";
-import { mountManifestInk } from "./manifestInk";
+import { PersonalNotes } from "./PersonalNotes";
+import { partingNote } from "../data/personalNotes";
 import "./IndexV9Interactions.css";
 
 type RootRef = RefObject<HTMLElement | null>;
@@ -775,6 +775,16 @@ function PageStickers({ rootRef, active }: { rootRef: RootRef; active: boolean }
   const reduced = useReducedMotion();
   const layerRef = useRef<HTMLDivElement>(null);
   const pocketToggleRef = useRef<HTMLButtonElement>(null);
+  const [pocketHost, setPocketHost] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    const phone = window.matchMedia("(max-width: 740px), (max-width: 950px) and (max-height: 480px)");
+    const place = () => setPocketHost(phone.matches
+      ? rootRef.current?.querySelector<HTMLElement>(".nav-pocket") ?? null
+      : null);
+    place();
+    phone.addEventListener("change", place);
+    return () => phone.removeEventListener("change", place);
+  }, [rootRef]);
   const airRef = useRef<HTMLDivElement>(null);
   const [arrival, setArrival] = useState(0);
   const [rememberedNames] = useState(() => {
@@ -912,7 +922,7 @@ function PageStickers({ rootRef, active }: { rootRef: RootRef; active: boolean }
       } else {
         if (sw < 850) return null;
         y = rect.top + rect.height * ({ bloom: .12, impossible: .47, pixelheart: .73 }[object.name] ?? .6);
-        x = rect.left + rect.width * (object.name === "pixelheart" ? .10 : .90);
+        x = rect.left + rect.width * (object.name === "pixelheart" ? .64 : .90);
       }
       const height = width * aspect;
       x = CLAMP(x, width * .55 + 7, sw - width * .55 - 7);
@@ -1233,7 +1243,7 @@ function PageStickers({ rootRef, active }: { rootRef: RootRef; active: boolean }
       {STICKER_SPECS.map(spec => <canvas key={spec.name} data-sticker={spec.name} />)}
     </div>
     {createPortal(<div aria-hidden="true" className="v9-lifted-stickers" ref={airRef} />, document.body)}
-    {createPortal(<StickerPocket arrival={arrival} rootRef={rootRef} collected={collected} slots={slots} toggleRef={pocketToggleRef} reduced={reduced} />, document.body)}
+    {createPortal(<StickerPocket arrival={arrival} rootRef={rootRef} collected={collected} slots={slots} toggleRef={pocketToggleRef} reduced={reduced} />, pocketHost ?? document.body)}
   </>;
 }
 
@@ -1455,7 +1465,7 @@ function StickerPocket({ rootRef, collected, slots, toggleRef, reduced, arrival 
       <section className="v9-sticker-pocket__tray" id="v9-sticker-pocket-tray" aria-label={language === "zh" ? "已收集的贴纸" : "Collected stickers"} hidden={!wallOpen}>
         <div className="v9-sticker-pocket__heading">
           <span className="v9-sticker-pocket__heading-copy"><strong>{language === "zh" ? "收好的贴纸" : "Collected stickers"}</strong><small id="sticker-wall-instructions">{language === "zh" ? "拖一拖摆好，点一下回到那一页" : "Drag to arrange · tap to return"}</small><span id="sticker-wall-keyboard" className="sr-only">{language === "zh" ? "使用方向键移动贴纸，按回车回到原处，按 Escape 关闭。" : "Use arrow keys to move a sticker, Enter to return, and Escape to close."}</span></span>
-          <button className="v9-sticker-pocket__close" type="button" aria-label={language === "zh" ? "关闭贴纸墙" : "Close sticker wall"} onClick={() => { setWallOpen(false); toggleRef.current?.focus({ preventScroll: true }); }}>×</button>
+          <button className="v9-sticker-pocket__close" type="button" aria-label={language === "zh" ? "关闭贴纸墙" : "Close sticker wall"} onClick={() => { tactileFeedback("tick"); setWallOpen(false); toggleRef.current?.focus({ preventScroll: true }); }}>×</button>
         </div>
         <div className="v9-sticker-pocket__items" ref={wallItemsRef}>
           {slots.map((spec, index) => {
@@ -1476,110 +1486,6 @@ function StickerPocket({ rootRef, collected, slots, toggleRef, reduced, arrival 
         <span className="v9-sticker-pocket__count" aria-hidden="true">{collected.length} / {total}</span>
       </button>
     </div>
-  );
-}
-
-const SHOTS = [
-  {
-    label: { en: "01 / Perspective", zh: "01 / 起点" }, kicker: { en: "Perspective / 01", zh: "起点 / 01" },
-    title: { en: "Working\nbackwards", zh: "从生活\n往回想" },
-    copy: {
-      en: "I like the order Steve Jobs proposed. Start with the experience you want someone to have, then work back to the technology.",
-      zh: "乔布斯谈产品，有个次序我很认同。先想人会有怎样的体验，再倒过来找合适的技术。做 AI 产品时，尤其容易把次序弄反。",
-    },
-  },
-  {
-    label: { en: "02 / Practice", zh: "02 / 手艺" }, kicker: { en: "Practice / 02", zh: "手艺 / 02" },
-    title: { en: "An eye for it", zh: "判断力的\n来处" },
-    copy: {
-      en: "I’m told I can leave the making to AI and keep the judgement. So much of my judgement came from making things badly at first.",
-      zh: "时常听人说，把执行交给 AI，人来做判断。可我今天的这点眼力，恰恰是从前亲手做了许多不大好的东西，才慢慢有的。",
-    },
-  },
-  {
-    label: { en: "03 / Learning", zh: "03 / 学习" }, kicker: { en: "Learning / 03", zh: "学习 / 03" },
-    title: { en: "Two speeds", zh: "两种速度" },
-    copy: {
-      en: "What an expert is glad to skip may be just what a beginner needs to learn. I’d like a tool to leave room for both.",
-      zh: "同一段过程，熟手巴不得省掉，初学的人却要靠它长进。设计一件工具，我希望它容得下这两种速度。",
-    },
-  },
-  {
-    label: { en: "04 / Agency", zh: "04 / 委托" }, kicker: { en: "Agency / 04", zh: "委托 / 04" },
-    title: { en: "What did I\nagree to?", zh: "委托的边界" },
-    copy: {
-      en: "I want to know when an AI starts making decisions on my behalf. I should be able to move that boundary, too.",
-      zh: "我愿意托 AI 办一件事。可它从哪一步起，连我的主意也替我拿了？做产品的人，有责任让这条界线看得见，也改得动。",
-    },
-  },
-  {
-    label: { en: "05 / Evaluation", zh: "05 / 评测" }, kicker: { en: "Evaluation / 05", zh: "评测 / 05" },
-    title: { en: "Who sets\nthe test?", zh: "谁来出题" },
-    copy: {
-      en: "When we set a benchmark, we decide what counts as success. I keep wondering whose experience didn’t make it into the test.",
-      zh: "做自动化评测，最让我在意的是出题。我们把什么算作成功，产品就会朝着什么去优化。谁的处境没被写进题目里呢？",
-    },
-  },
-  {
-    label: { en: "06 / Dignity", zh: "06 / 尊严" }, kicker: { en: "Dignity / 06", zh: "尊严 / 06" },
-    title: { en: "What we’re worth", zh: "人的分量" },
-    copy: {
-      en: "If human dignity rests on what AI still can’t do, we have to give up a little more of it with every advance.",
-      zh: "我不愿把人的尊严寄托在「还有哪些事 AI 做不到」上。照这样算，技术每进步一点，人就得往后退一点。",
-    },
-  },
-  {
-    label: { en: "07 / Time", zh: "07 / 生命" }, kicker: { en: "Time / 07", zh: "生命 / 07" },
-    title: { en: "Whose time?", zh: "时间的去处" },
-    copy: {
-      en: "I care about efficiency because life is short. When a product saves someone an hour, do they get to keep it?",
-      zh: "一生能用的时间有限，我当然在意效率。也因此，我很想知道，一个产品替人省下的时间，究竟有多少又回到了他自己手里。",
-    },
-  },
-] as const;
-
-function Manifesto({ rootRef, active, onSkip, onJournalOpen }: Pick<IndexV9PageProps, "rootRef" | "active" | "onJournalOpen"> & { onSkip: () => void }) {
-  const { language } = useLanguage();
-  const reduced = useReducedMotion();
-  const sectionRef = useRef<HTMLElement | null>(null);
-  const stickyRef = useRef<HTMLDivElement | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [currentChapter, setCurrentChapter] = useState(0);
-  useEffect(() => {
-    const root = rootRef.current, section = sectionRef.current, sticky = stickyRef.current, canvas = canvasRef.current;
-    if (!active || reduced || !root || !section || !sticky || !canvas) return;
-    return mountManifestInk(root, section, sticky, canvas, setCurrentChapter);
-  }, [active, reduced, rootRef, language]);
-  const scrollToChapter = (index: number) => {
-    const root = rootRef.current, section = sectionRef.current, sticky = stickyRef.current;
-    if (!root || !section || !sticky) return;
-    const bounds = section.getBoundingClientRect(), rootBounds = root.getBoundingClientRect(), top = parseFloat(getComputedStyle(sticky).top) || 0, range = Math.max(1, section.offsetHeight - sticky.offsetHeight);
-    root.scrollTo({ top: root.scrollTop + bounds.top - rootBounds.top - top + range * (.025 + .87 * index / (SHOTS.length - 1)), behavior: reduced ? "instant" : "smooth" });
-  };
-  return (
-    <section ref={sectionRef} id="manifesto" className={`manifesto${reduced ? " reduced" : ""}`} aria-label={language === "zh" ? "关于 AI 与人的七则手记" : "Seven notes on AI and people"}>
-      <div ref={stickyRef} className="manifest-sticky" data-shot={currentChapter} data-cursor="field">
-        <canvas ref={canvasRef} id="field" aria-hidden="true" />
-        <div className="cine-top"><span id="chapter" className="eyebrow">{SHOTS[currentChapter].label[language]}</span><button className="cine-skip" type="button" data-cursor="link" onClick={onSkip}><span>{language === "zh" ? "到页尾" : "To the footer"}</span><span className="cine-skip__arrow" aria-hidden="true">↓</span></button></div>
-        <div className="cine-reel">
-          {SHOTS.map((shot, index) => (
-            <article key={shot.label.en} className={`cine-shot s${index}`} aria-hidden={!reduced && index !== currentChapter}>
-              <div className="shot-kicker">{shot.kicker[language]}</div>
-              <h2>{shot.title[language]}</h2>
-              <p>{shot.copy[language]}</p>
-              {index === SHOTS.length - 1 && (
-                <button className="cine-journal" data-cursor="link" type="button"
-                  tabIndex={reduced || currentChapter === index ? 0 : -1}
-                  onClick={event => onJournalOpen("humanism-in-ai", event.currentTarget)}>
-                  {language === "zh" ? "读人本设计手记" : "Read the essay"} <span aria-hidden="true">↗</span>
-                </button>
-              )}
-            </article>
-          ))}
-        </div>
-        <div className="cine-bottom"><div className="cine-steps" role="group" aria-label={language === "zh" ? "故事章节" : "Story chapters"}>{SHOTS.map((shot, index) => <button key={shot.label.en} className="cine-dot" data-cue={shot.label[language].split(" / ")[1]} type="button" data-cursor="nav" aria-label={shot.label[language]} aria-current={index === currentChapter ? "step" : "false"} onClick={() => { tactileFeedback("tick"); scrollToChapter(index); }} />)}</div></div>
-      </div>
-    </section>
   );
 }
 
@@ -1780,7 +1686,11 @@ export function IndexV9Page({ rootRef, active, featuredEntries, allProjectEntrie
     };
   }, [active, reduced, journalList.length]);
 
-  const scrollTo = (id: string) => onNavigate(id);
+  const farewell = partingNote[language];
+  const scrollTo = (id: string) => {
+    tactileFeedback("tick");
+    onNavigate(id);
+  };
   const navItems = [["works", language === "zh" ? "作品" : "Works"], ["journal", language === "zh" ? "手记" : "Journal"], ["experience", language === "zh" ? "实习" : "Experience"], ["education", language === "zh" ? "教育" : "Education"]] as const;
   const startRoomEntry = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.currentTarget.focus({ preventScroll: true });
@@ -1818,7 +1728,7 @@ export function IndexV9Page({ rootRef, active, featuredEntries, allProjectEntrie
             <a className="nav-logo" href="#index" aria-label="Four Hearts" data-cursor="clover" onClick={(event) => { event.preventDefault(); scrollTo("top"); }}><InkMark paths={PATHS} /><span className="nav-wordmark"><strong>FOUR<br />HEARTS</strong></span></a>
           </div>
           <nav className="nav-links" aria-label={copy.navigation}>{navItems.map(([id, label]) => <a key={id} href={`#${id}`} className={chapter === id ? "active" : ""} data-cursor="nav" aria-current={chapter === id ? "location" : undefined} onClick={(event) => { event.preventDefault(); scrollTo(id); }}><span>{label}<InkLine kind={id} /></span></a>)}</nav>
-          <div className="nav-right"><SoundSwitch /><IndexLanguageSwitch rootRef={rootRef} reduced={reduced} /><button ref={roomEntryRef} className="nav-room" type="button" data-cursor="portal" aria-label={copy.enterRoom} onPointerEnter={e => { if (e.pointerType !== "touch") onRoomPreload(); }} onFocus={onRoomPreload} onClick={startRoomEntry}><StudioDoor /><span className="room-name">{language === "zh" ? "空间" : "Room"} <b>↗︎</b></span></button></div>
+          <div className="nav-right"><div className="nav-pocket" /><SoundSwitch /><IndexLanguageSwitch rootRef={rootRef} reduced={reduced} /><button ref={roomEntryRef} className="nav-room" type="button" data-cursor="portal" aria-label={copy.enterRoom} onPointerEnter={e => { if (e.pointerType !== "touch") onRoomPreload(); }} onFocus={onRoomPreload} onClick={startRoomEntry}><StudioDoor /><span className="room-name">{language === "zh" ? "空间" : "Room"} <b>↗︎</b></span></button></div>
         </div>
       </header>
       {/* Keep the #index route distinct from the DOM anchor. Otherwise history.back() also scrolls to the hero. */}
@@ -1833,7 +1743,6 @@ export function IndexV9Page({ rootRef, active, featuredEntries, allProjectEntrie
             <a href="#works" onClick={(event) => { event.preventDefault(); scrollTo("works"); }}>{language === "zh" ? "看作品" : "View work"} <span aria-hidden="true">↓</span></a>
             <ResumeButton open={resumeOpen} onOpen={() => setResumeOpen(true)} />
             <button type="button" className="desk-explore" aria-controls="lab" onClick={() => {
-              tactileFeedback("tick");
               const root = rootRef.current;
               const about = root?.querySelector("#about");
               const lab = about?.querySelector("#lab");
@@ -1867,8 +1776,8 @@ export function IndexV9Page({ rootRef, active, featuredEntries, allProjectEntrie
           {(entry, index) => <WorkCard key={entry.id} entry={entry} index={index} onOpen={(origin) => onProjectOpen(entry, origin)} onImage={setImageEntry} />}
         </WorkReel>
         <div className="desk-work-links">
-          <button type="button" onClick={event => openDirectory("works", event.currentTarget)}>{language === "zh" ? "全部作品" : "All projects"} ({allProjectEntries.length}) ↗</button>
-          <button type="button" onClick={() => onQuickReadOpen("work")}>{language === "zh" ? "快速阅读" : "Quick Read"} ↗</button>
+          <button type="button" onClick={event => { tactileFeedback("paper"); openDirectory("works", event.currentTarget); }}>{language === "zh" ? "全部作品" : "All projects"} ({allProjectEntries.length}) ↗</button>
+          <button type="button" onClick={() => { tactileFeedback("paper"); onQuickReadOpen("work"); }}>{language === "zh" ? "快速阅读" : "Quick Read"} ↗</button>
         </div>
         <FilmTickets onOpen={onProjectOpen} />
       </section>
@@ -1876,12 +1785,14 @@ export function IndexV9Page({ rootRef, active, featuredEntries, allProjectEntrie
         <div className="hero-copy">
           <h2 lang="en">{copy.aboutTitle}</h2>
           <AboutLinks projects={projects} articles={journalList}>
-            {copy.aboutBody.split("\n\n").map(paragraph => (
-              <Fragment key={paragraph}>{paragraph}<br /><br /></Fragment>
+            {copy.aboutBody.split("\n\n").map((paragraph, index) => (
+              <p data-reading key={index}>{paragraph}</p>
             ))}
-            <a className="inline" data-cursor="link" href="#works" onClick={(event) => { event.preventDefault(); scrollTo("works"); }}>{language === "zh" ? "作品" : "Projects"} ↗︎</a>{"　"}
-            <a className="inline pink" data-cursor="link" href="#journal" onClick={(event) => { event.preventDefault(); scrollTo("journal"); }}>{language === "zh" ? "手记" : "Journal"} ↗︎</a>{"　"}
-            <a className="inline blue" data-cursor="link" href={`https://github.com/${GITHUB_USER}`} target="_blank" rel="noreferrer">GitHub ↗︎</a>
+            <div className="about-paths">
+              <a className="inline" data-cursor="link" href="#works" onClick={(event) => { event.preventDefault(); scrollTo("works"); }}>{language === "zh" ? "作品" : "Projects"} ↗︎</a>
+              <a className="inline pink" data-cursor="link" href="#journal" onClick={(event) => { event.preventDefault(); scrollTo("journal"); }}>{language === "zh" ? "手记" : "Journal"} ↗︎</a>
+              <a className="inline blue" data-cursor="link" href={`https://github.com/${GITHUB_USER}`} target="_blank" rel="noreferrer">GitHub ↗︎</a>
+            </div>
           </AboutLinks>
           <div className="hero-contact"><ContactLinks compact /></div>
         </div>
@@ -1912,10 +1823,28 @@ export function IndexV9Page({ rootRef, active, featuredEntries, allProjectEntrie
           </div>
         </article>
       </section>
-      <Manifesto rootRef={rootRef} active={active} onJournalOpen={onJournalOpen} onSkip={() => scrollTo("closing")} />
+      <PersonalNotes rootRef={rootRef} active={active} reduced={reduced} onJournalOpen={onJournalOpen} onSkip={() => scrollTo("closing")} />
       <footer id="closing" className="wrap footer">
-        <div className="footer-main"><div><div className="eyebrow">{language === "zh" ? "王心蕊 · 上海" : "Olivia Wong · Shanghai"}</div><h2>{language === "zh" ? "一起想想" : <>Think with <i>me</i></>}</h2><p className="footer-about">{language === "zh" ? <>如果有件事，技术上已经做得到，<br />你还在想它值不值得做，欢迎写信给我。</> : "If you know something can be built and you’re still wondering whether it should be, I’d love to hear from you."}</p></div><IndexFooterClover label={language === "zh" ? "转一转四叶草" : "Turn the Four Hearts mark"}><BrandMark variant="color" className="footer-clover-art" /></IndexFooterClover></div>
-        <div className="footer-bottom"><div className="footer-signature"><span>Olivia Wong</span><span>王心蕊</span></div><div className="footer-links"><a className="footer-contact" href={`mailto:${CONTACT_EMAIL}`} data-cursor="link"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 6.5h17v11h-17zM4 7l8 6 8-6" /></svg><span>{language === "zh" ? "联系我" : "Email me"}</span></a><button className="footer-back-top" type="button" data-cursor="link" aria-label={copy.backToTop} title={copy.backToTop} onClick={() => onNavigate("top")}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5m-6 6 6-6 6 6" /></svg></button></div></div>
+        <div className="footer-main">
+          <div className="parting-letter" data-reading>
+            <div className="parting-label">{language === "zh" && "页尾 / "}<span lang="en">A Parting Note</span></div>
+            <h2>{farewell.title}</h2>
+            <p className="footer-about">{farewell.thanks}</p>
+            <p className="footer-about">{farewell.learning}<br />{farewell.invitation}</p>
+            <a className="footer-contact" href={`mailto:${CONTACT_EMAIL}`} data-cursor="link"
+              onClick={() => tactileFeedback("paper")}>{farewell.contact} <span aria-hidden="true">↗</span></a>
+          </div>
+          <IndexFooterClover label={language === "zh" ? "转一转四叶草" : "Turn the Four Hearts mark"}>
+            <BrandMark variant="color" className="footer-clover-art" />
+          </IndexFooterClover>
+        </div>
+        <div className="footer-bottom">
+          <div className="footer-signature"><span lang="en">Olivia Wong</span> · <span lang="zh-CN">王心蕊</span></div>
+          <button className="footer-back-top" type="button" data-cursor="link" aria-label={copy.backToTop}
+            title={copy.backToTop} onClick={() => scrollTo("top")}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5m-6 6 6-6 6 6" /></svg>
+          </button>
+        </div>
       </footer>
       <PageStickers rootRef={rootRef} active={active} />
 

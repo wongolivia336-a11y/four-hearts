@@ -1,5 +1,4 @@
 import { cloverType, inkBrush, inkFont, inks, type TypeMark } from "./inkType";
-import "./ManifestInk.css";
 
 const clamp = (t: number) => Math.max(0, Math.min(1, t));
 const smooth = (t: number) => clamp(t) ** 2 * (3 - 2 * clamp(t));
@@ -60,12 +59,7 @@ const question = [
   "#####             #####",
 ].flatMap((line, y) => Array.from(line).flatMap((cell, x) => cell === "#" ? [{ x: x - 11, y: y - 7 }] : []));
 
-// Each page has a quiet rectangle sized by its actual typeset copy. The
-// rectangle moves with the composition and also masks letters between poses.
-type Quiet = { x: number; y: number; w: number; h: number };
 const turn = 2 * Math.PI;
-const clearOf = (x: number, y: number, box: Quiet) =>
-  smooth((Math.max(Math.abs(x - box.x) - box.w, Math.abs(y - box.y) - box.h) - 6) / 24);
 
 // Small, cached pigment washes. Moving these behind the type avoids filtering
 // the full viewport or putting a hard-edged bright disk under the pointer.
@@ -96,51 +90,40 @@ const washes = [
   [.34,.36, .22,.62, .42,.66, .14,.29, .84,.56],
 ];
 
-export function mountManifestInk(
-  root: HTMLElement, section: HTMLElement, sticky: HTMLElement,
-  canvas: HTMLCanvasElement, onChapter: (chapter: number) => void,
-) {
+// Text scrolls in the document. A drawing can be typeset once in a margin
+// or morph from one chapter to another without depending on the copy height.
+export function mountManifestInk(canvas: HTMLCanvasElement, initial: number, reduced: boolean) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
-  const pages = Array.from(sticky.querySelectorAll<HTMLElement>(".cine-shot"));
   const pigment = paperLight();
-  let quiet: Quiet[] = [];
-  let width = 0, height = 0, top = 0, size = 0;
-  let frame = 0, last = 0, chapter = -1, pose = -1;
-  let dirty = true, stacked = false, type: ReturnType<typeof cloverType>;
+  let width = 0, height = 0, size = 0;
+  let frame = 0, last = 0, previous = initial, scene = initial, started = 0;
+  let dirty = true, small = false, type: ReturnType<typeof cloverType>;
   let print: ReturnType<typeof printType>;
   const poses: Target[][] = [];
   const schedule = () => { if (!frame) frame = requestAnimationFrame(draw); };
-  let still = -1;
-  const brush = inkBrush(sticky, () => { still = -1; schedule(); });
+  const brush = reduced ? null : inkBrush(canvas, schedule);
 
   const resize = () => {
     dirty = false;
-    still = -1;
     width = canvas.clientWidth;
     height = canvas.clientHeight;
     if (!width || !height) return;
-    top = parseFloat(getComputedStyle(sticky).top) || 0;
-    stacked = window.matchMedia("(max-width:740px) and (min-height:491px)").matches;
-    quiet = pages.map(el => ({
-      x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth / 2, h: el.offsetHeight / 2,
-    }));
-    size = Math.min(width * (stacked ? .58 : .37), height * (stacked ? .31 : .65));
+    small = width < 300;
+    size = Math.min(width * .82, height * .81);
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    type = cloverType(Math.max(stacked ? 190 : 260, size));
+    type = cloverType(size);
     type.marks = inColumns(type.marks);
-    print = printType(type.marks, inkFont(Math.round(Math.min(18, Math.max(11, width / 65)))), ratio);
+    print = printType(type.marks, inkFont(small ? 5 : Math.round(Math.min(17, Math.max(9, size / 28)))), ratio);
     poses.length = 0;
   };
 
   const target = (scene: number, mark: TypeMark, i: number): Target => {
     const n = type.marks.length, t = i / n;
-    const { x: ox, y: oy, w, h } = quiet[scene];
-    const focusX = stacked ? width * .5 : width * (scene === 1 || scene === 4 || scene === 6 ? .267 : .73);
-    const focusY = stacked ? (oy - h + 50) * .5 : height * .50;
+    const ox = width / 2, oy = height / 2;
     const scatter = mark.tone - .5;
     const lane = i % 4;
     const theta = turn * (Math.floor(i / 4) + lane * .21) / Math.ceil(n / 4);
@@ -151,7 +134,7 @@ export function mountManifestInk(
         const sign = i % 8 < 4 ? -1 : 1;
         const arch = Math.sin(Math.PI * u);
         const ripple = Math.sin(turn * (1.23 * u + lane * .024) - .7);
-        const lift = (h + 33) * arch + (lane - .6) * Math.min(22, height * .038);
+        const lift = height * .12 * arch + (lane - .6) * height * .035;
         return { x: width * (.01 + u * .98), y: oy + sign * lift + ripple * height * .090 + 10 * scatter,
           opacity: (.48 + .5 * mark.tone) * (lane === 3 ? .58 : 1) };
       }
@@ -162,23 +145,23 @@ export function mountManifestInk(
         const along = (35 * t - band * (band + 3) / 2) / (band + 2);
         const a = turn * along * .89 + 1.3 + band * .15;
         const r = (.105 + band * .066) * size * (1 + .047 * Math.sin(3 * a + .4 * band));
-        return { x: focusX + r * (.88 * Math.cos(a) - .18 * Math.sin(a)),
-          y: focusY + r * (.91 * Math.sin(a) + .15 * Math.cos(a)), opacity: .97 - .06 * band };
+        return { x: ox + r * (.88 * Math.cos(a) - .18 * Math.sin(a)),
+          y: oy + r * (.91 * Math.sin(a) + .15 * Math.cos(a)), opacity: .97 - .06 * band };
       }
       case 2: {
         // Alternating short and long marks around the reading space.
-        const rays = Math.min(stacked ? 46 : 76, Math.floor(n / 3));
+        const rays = Math.min(small ? 38 : 76, Math.floor(n / 3));
         const ray = i % rays, rank = Math.floor(i / rays);
         const angle = (ray + Math.sin(ray * 47) * .15) * turn / rays;
         const dx = Math.cos(angle), dy = Math.sin(angle);
-        const edge = Math.min((ox - 8) / Math.abs(dx), (height * .5 - 38) / Math.abs(dy));
-        const start = Math.min((w + 19) / Math.abs(dx), (h + 19) / Math.abs(dy));
+        const edge = Math.min(ox * .94 / Math.abs(dx), oy * .90 / Math.abs(dy));
+        const start = size * .12;
         const reach = Math.max(0, edge - start);
         const span = Math.min(105, reach * (.22 + .2 * Math.cos(ray * 5.5) ** 2));
         const base = start + reach * (.21 + .29 * (.5 + .5 * Math.sin(ray * 13.37)));
-        const r = rank === 0 ? base : rank === 1 ? base - 15 : base + span + 15;
+        const r = rank === 0 ? base : rank === 1 ? base - size * .04 : base + span + size * .04;
         return { x: ox + r * dx, y: oy + r * dy, stroke: rank === 0 ? span : 0,
-          opacity: rank < 3 && r > start && r < edge ? smooth(reach / 56) * (rank ? .97 : .74) : 0 };
+          opacity: rank < 3 && r > start && r < edge ? smooth(reach / (small ? 22 : 56)) * (rank ? .97 : .74) : 0 };
       }
       case 3: {
         // Two intersecting orbits. Only the type follows their paths.
@@ -190,24 +173,24 @@ export function mountManifestInk(
       }
       case 4: {
         const pt = question[i % question.length];
-        const space = Math.min(width * (stacked ? .033 : .016), size / 16);
-        if (i < question.length) return { x: focusX + pt.x * space, y: focusY + pt.y * space,
+        const space = Math.min(width * .035, size / 17);
+        if (i < question.length) return { x: ox + pt.x * space, y: oy + pt.y * space,
           opacity: Math.abs(pt.x) < 7 ? 1.19 : .81 };
         const radius = 1 - .18 * mark.tone;
         const x = ox + Math.cos(turn * t) * width * .36 * radius;
         const y = oy + Math.sin(turn * t) * height * .39 * radius;
-        const clearance = Math.max(Math.abs(x - focusX) - space * 11, Math.abs(y - focusY) - space * 7);
+        const clearance = Math.max(Math.abs(x - ox) - space * 11, Math.abs(y - oy) - space * 7);
         return { x, y, opacity: (.22 + .15 * scatter) * smooth(clearance / 42) };
       }
       case 5: {
-        // A four-lobed outline, laid around the title like a margin note.
+        // A four-lobed outline, drawn in the margin.
         const a = theta + .22;
         const r = .82 + lane * .053 - .142 * Math.cos(4 * a) + scatter * .034;
         return { x: ox + width * .485 * r * Math.cos(a),
           y: oy + height * .418 * r * Math.sin(a), opacity: lane === 3 ? .39 : .85 };
       }
       default:
-        return { x: focusX + mark.x * size, y: focusY + mark.y * size,
+        return { x: ox + mark.x * size, y: oy + mark.y * size,
           opacity: 1 - .36 * smooth((Math.hypot(mark.x, mark.y) - .26) / .24) };
     }
   };
@@ -222,42 +205,18 @@ export function mountManifestInk(
 
   const draw = (now: number) => {
     frame = 0;
-    const bounds = section.getBoundingClientRect();
-    if (bounds.top >= root.clientHeight || bounds.bottom <= 0) { last = 0; return; }
     if (dirty) resize();
     if (!width || !height) return;
-    const resumed = !last || now - last > 350;
     const dt = Math.min(.05, (now - last) / 1000);
     last = now;
-    const progress = (top + root.getBoundingClientRect().top - bounds.top) / Math.max(1, section.offsetHeight - sticky.offsetHeight);
-    const goal = clamp((progress - .025) / .87) * 6;
-    pose = pose === -1 || (resumed && Math.abs(goal - pose) > 1) || Math.abs(goal - pose) < .002
-      ? goal : lerp(pose, goal, 1 - Math.exp(-13 * dt));
-    const a = Math.floor(pose), b = Math.min(a + 1, 6);
-    const phase = pose - a;
-    const mix = smooth((phase - .07) / .86);
-    const current = mix > .5 ? b : a;
-    if (current !== chapter) {
-      chapter = current;
-      onChapter(current);
-    }
-    const entry = smooth((root.clientHeight - bounds.top) / height);
-    const exit = smooth((bounds.bottom - top) / height);
-    const paper = entry * exit;
-    // Scroll can continue through the pause around a chapter stop. Keep the
-    // existing impression until the next morph, entry/exit or pointer wake.
-    const held = paper === 1 && (mix === 0 || mix === 1);
-    if (held && still === current) {
-      if (pose !== goal) schedule();
-      return;
-    }
-    still = held ? current : -1;
-    const from = drawing(a), to = mix ? drawing(b) : from;
-    const { x: ox, y: oy } = quiet[2];
+    const phase = reduced || previous === scene ? 1 : clamp((now - started) / 510);
+    const a = previous, b = scene, mix = smooth(phase);
+    const from = drawing(a), to = drawing(b);
+    const ox = width / 2, oy = height / 2;
     const { page, offsets, cell, edge } = print;
-    const radius = Math.min(142, Math.max(82, size * .37));
+    const radius = Math.min(142, Math.max(28, size * .37));
     const ease = 1 - Math.exp(-16 * dt);
-    let moving = pose !== goal;
+    let moving = phase < 1;
     ctx.clearRect(0, 0, width, height);
     // Blend broad washes with the same progress as the dots. No separate
     // time-based CSS fade to fall behind when the reader scrolls backwards.
@@ -265,7 +224,7 @@ export function mountManifestInk(
     for (let k = 0; k < pigment.length; k++) {
       const x = width * lerp(washes[a][2 * k], washes[b][2 * k], mix);
       const y = height * lerp(washes[a][2 * k + 1], washes[b][2 * k + 1], mix);
-      ctx.globalAlpha = paper * (k < 3 ? .24 : .21);
+      ctx.globalAlpha = k < 3 ? .22 : .19;
       ctx.drawImage(pigment[k], x - rw, y - rh, rw * 2, rh * 2);
     }
     for (let i = 0; i < type.marks.length; i++) {
@@ -278,24 +237,14 @@ export function mountManifestInk(
       const bend = lift * (.055 + mark.tone * .095);
       let x = lerp(p.x, q.x, t) - (q.y - p.y) * bend;
       let y = lerp(p.y, q.y, t) + (q.x - p.x) * bend;
-      y += (1 - entry) * size * (.13 + .17 * mark.tone);
-      if (exit < 1) {
-        x = lerp(width / 2, x, .78 + .22 * exit);
-        y = lerp(height / 2, y, .78 + .22 * exit);
-      }
-      if (brush.disturb(mark, x, y, radius, ease)) {
-        moving = true;
-        still = -1;
-      }
+      if (brush?.disturb(mark, x, y, radius, ease)) moving = true;
       x += mark.dx;
       y += mark.dy;
       const density = .52 + .345 * mark.tone;
-      let opacity = lerp(p.opacity, q.opacity, t) * density * paper * (1 - .18 * lift);
-      opacity *= lerp(clearOf(x, y, quiet[a]), 1, smooth((mix - .54) / .32));
-      opacity *= lerp(1, clearOf(x, y, quiet[b]), smooth((mix - .11) / .32));
-      opacity *= smooth((Math.min(y, height - y) - 28) / 44);
+      let opacity = lerp(p.opacity, q.opacity, t) * density * (1 - .18 * lift);
+      opacity *= smooth((Math.min(y, height - y, x, width - x)) / (small ? 12 : 46));
       if (opacity < .01) continue;
-      if (mark.dx || mark.dy) brush.catchLight(mark, x, y, opacity);
+      if (mark.dx || mark.dy) brush?.catchLight(mark, x, y, opacity);
       const stroke = lerp(p.stroke || 0, q.stroke || 0, t);
       const line = smooth((stroke - 2) / 18);
       if (line > 0) {
@@ -321,19 +270,25 @@ export function mountManifestInk(
       }
     }
     ctx.globalAlpha = 1;
-    brush.expose(ctx, radius * 1.58);
+    brush?.expose(ctx, radius * 1.58);
     if (moving) schedule();
   };
   const observer = new ResizeObserver(() => { dirty = true; schedule(); });
   observer.observe(canvas);
-  for (const page of pages) observer.observe(page);
-  root.addEventListener("scroll", schedule, { passive: true });
   schedule();
-  return () => {
-    observer.disconnect();
-    brush.destroy();
-    root.removeEventListener("scroll", schedule);
-    cancelAnimationFrame(frame);
-    ctx.clearRect(0, 0, width, height);
+  return {
+    turnTo(index: number) {
+      if (index === scene) return;
+      previous = scene;
+      scene = index;
+      started = performance.now();
+      schedule();
+    },
+    destroy() {
+      observer.disconnect();
+      brush?.destroy();
+      cancelAnimationFrame(frame);
+      ctx.clearRect(0, 0, width, height);
+    },
   };
 }
