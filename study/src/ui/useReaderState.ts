@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { backWithinSite } from "../interaction/siteHistory";
 
 // A reader can sit on another reader (the résumé image over the text).
 // Give each level one history entry. Changing pages replaces the selection
@@ -16,7 +17,7 @@ export function useReaderState<T>(key: string) {
   const select = useCallback((value: T | null) => {
     const previous = history.state?.readers?.[key] ?? null;
     if (value === null) {
-      if (previous !== null) history.back();
+      if (previous !== null) backWithinSite();
     } else {
       const state = { ...history.state, readers: { ...history.state?.readers, [key]: value } };
       if (previous === null) history.pushState(state, "");

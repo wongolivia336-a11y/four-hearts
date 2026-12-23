@@ -9,6 +9,7 @@ import { useTactilePreference } from "../interaction/studyStore";
 import { BentPrint, WorkReel } from "./WorkReel";
 import { DeskPrint } from "./DeskPrint";
 import { useReaderState } from "./useReaderState";
+import { useIndexNavigation } from "./useIndexNavigation";
 import { FilmTickets } from "./FilmTicket";
 import { ResumePages, ResumeSheet } from "./ResumePages";
 import { NamePortrait } from "./NamePortrait";
@@ -900,11 +901,13 @@ function PageStickers({ rootRef, active }: { rootRef: RootRef; active: boolean }
         // The clover stacks under the paragraph on narrow screens.
         const row = sw <= 850;
         const inset = row ? (object.name === "bubble" ? 97 : 46) : object.name === "bubble" ? 110 : object.name === "hearts" ? 57 : 65;
-        y = rect.bottom - inset;
         if (row) {
           x = rect.left + rect.width * (object.name === "hearts" ? .16 : object.name === "whatif" ? .49 : .84);
           width = Math.min(width, rect.width * .27, 103 / aspect);
         }
+        // At #journal the whole sticker must have crossed the navigation
+        // bar. A partially peeled heart hangs down over the next heading.
+        y = rect.bottom - Math.max(inset, width * aspect * .6 + 6);
       } else if (object.zone === "heroTop") {
         if (sw <= 850) {
           // Reserve the open end of the contact row for the eyes, clear of the intro.
@@ -1560,7 +1563,7 @@ interface IndexV9PageProps {
   onRoomOpen: () => void;
   onRoomPreload: () => void;
   roomEntryRef?: RefObject<HTMLButtonElement | null>;
-  onNavigate: (id: string) => void;
+  onNavigate: (id: string, behavior?: ScrollBehavior) => void;
 }
 
 export function IndexV9Page({ rootRef, active, featuredEntries, allProjectEntries, allProjects, articles, onProjectOpen, onQuickReadOpen, onJournalOpen, onRoomOpen, onRoomPreload, roomEntryRef, onNavigate }: IndexV9PageProps) {
@@ -1572,7 +1575,7 @@ export function IndexV9Page({ rootRef, active, featuredEntries, allProjectEntrie
   const journalRef = useRef<HTMLDivElement | null>(null);
 
   const [imageEntry, setImageEntry] = useState<ArchiveEntry | null>(null);
-  const [sectionDialog, setSectionDialog] = useState<"works" | "journal" | null>(null);
+  const [sectionDialog, setSectionDialog] = useReaderState<"works" | "journal">("directory");
   const directoryReturn = useRef<ReturnType<typeof currentIndexReturn>>(undefined);
   const directoryOpener = useRef<HTMLButtonElement | null>(null);
   const worksActionRef = useRef<HTMLButtonElement | null>(null);
@@ -1600,14 +1603,7 @@ export function IndexV9Page({ rootRef, active, featuredEntries, allProjectEntrie
     directoryOpener.current = opener;
     setSectionDialog(kind);
   };
-  const closeSectionDialog = () => {
-    const target = directoryOpener.current ?? (sectionDialog === "works" ? worksActionRef.current : journalActionRef.current);
-    directoryOpener.current = null;
-    setSectionDialog(null);
-    requestAnimationFrame(() => {
-      if (target?.isConnected && !target.closest("[inert]")) target.focus({ preventScroll: true });
-    });
-  };
+  const closeSectionDialog = () => setSectionDialog(null);
 
   // Leave the contents mounted behind the reader. A reload or Forward
   // restores the matching directory from the detail entry as well.
@@ -1616,12 +1612,21 @@ export function IndexV9Page({ rootRef, active, featuredEntries, allProjectEntrie
       const bookmark = currentIndexReturn();
       if (bookmark?.directory && (bookmark.section === "works" || bookmark.section === "journal")) {
         directoryReturn.current = bookmark;
-        setSectionDialog(bookmark.section);
       }
       return;
     }
+    // Back and Escape should leave focus at the same opener, including
+    // after a reload where the original button reference no longer exists.
+    if (!sectionDialog) {
+      const opener = directoryOpener.current;
+      directoryOpener.current = null;
+      directoryReturn.current = undefined;
+      if (opener?.isConnected && !opener.closest("[inert]")) opener.focus({ preventScroll: true });
+      return;
+    }
+    directoryOpener.current ??= sectionDialog === "works" ? worksActionRef.current : journalActionRef.current;
     const saved = directoryReturn.current;
-    if (!saved || !sectionDialog) return;
+    if (!saved) return;
     const content = rootRef.current?.querySelector<HTMLElement>("dialog[open] .v9-index-dialog__content");
     if (!content) return;
     const row = content.querySelectorAll("button")[saved.directoryIndex ?? 0];
@@ -1709,10 +1714,7 @@ export function IndexV9Page({ rootRef, active, featuredEntries, allProjectEntrie
   }, [active, reduced, journalList.length]);
 
   const farewell = partingNote[language];
-  const scrollTo = (id: string) => {
-    tactileFeedback("tick");
-    onNavigate(id);
-  };
+  const { navigate: scrollTo, follow } = useIndexNavigation(rootRef, onNavigate);
   const navItems = [["works", language === "zh" ? "作品" : "Works"], ["journal", language === "zh" ? "手记" : "Journal"], ["experience", language === "zh" ? "实习" : "Experience"], ["education", language === "zh" ? "教育" : "Education"]] as const;
   const startRoomEntry = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.currentTarget.focus({ preventScroll: true });
@@ -1747,9 +1749,9 @@ export function IndexV9Page({ rootRef, active, featuredEntries, allProjectEntrie
         <span className="ink-trail" aria-hidden="true" />
         <div className="wrap nav-inner">
           <div className="nav-brand">
-            <a className="nav-logo" href="#index" aria-label="Four Hearts" data-cursor="clover" onClick={(event) => { event.preventDefault(); scrollTo("top"); }}><InkMark paths={PATHS} /><span className="nav-wordmark"><strong>FOUR<br />HEARTS</strong></span></a>
+            <a className="nav-logo" href="#index" aria-label="Four Hearts" data-cursor="clover" onClick={follow}><InkMark paths={PATHS} /><span className="nav-wordmark"><strong>FOUR<br />HEARTS</strong></span></a>
           </div>
-          <nav className="nav-links" aria-label={copy.navigation}>{navItems.map(([id, label]) => <a key={id} href={`#${id}`} className={chapter === id ? "active" : ""} data-cursor="nav" aria-current={chapter === id ? "location" : undefined} onClick={(event) => { event.preventDefault(); scrollTo(id); }}><span>{label}<InkLine kind={id} /></span></a>)}</nav>
+          <nav className="nav-links" aria-label={copy.navigation}>{navItems.map(([id, label]) => <a key={id} href={`#${id}`} className={chapter === id ? "active" : ""} data-cursor="nav" aria-current={chapter === id ? "location" : undefined} onClick={follow}><span>{label}<InkLine kind={id} /></span></a>)}</nav>
           <div className="nav-right"><div className="nav-pocket" /><SoundSwitch /><IndexLanguageSwitch rootRef={rootRef} reduced={reduced} /><button ref={roomEntryRef} className="nav-room" type="button" data-cursor="portal" aria-label={copy.enterRoom} onPointerEnter={e => { if (e.pointerType !== "touch") onRoomPreload(); }} onFocus={onRoomPreload} onClick={startRoomEntry}><StudioDoor /><span className="room-name">{language === "zh" ? "空间" : "Room"} <b>↗︎</b></span></button></div>
         </div>
       </header>
@@ -1762,7 +1764,7 @@ export function IndexV9Page({ rootRef, active, featuredEntries, allProjectEntrie
             ? <>我在同济读研，工业设计出身。<span className="desk-phrase">做 <strong>AI 产品</strong>，也写代码。</span><span className="desk-pause">我关心技术能做什么，<span className="desk-phrase">更关心有了它，人会怎样生活。</span></span></>
             : <>I studied industrial design. Now I’m at Tongji, designing and coding <strong>AI products</strong>.<span className="desk-pause">I’m curious about what technology can do. I care even more about what it’s like to live with it.</span></>}</p>
           <div className="desk-actions">
-            <a href="#works" onClick={(event) => { event.preventDefault(); scrollTo("works"); }}>{language === "zh" ? "看作品" : "View work"} <span aria-hidden="true">↓</span></a>
+            <a href="#works" onClick={follow}>{language === "zh" ? "看作品" : "View work"} <span aria-hidden="true">↓</span></a>
             <ResumeButton open={resumeOpen} onOpen={() => setResumeOpen(true)} />
             <button type="button" className="desk-explore" aria-controls="lab" onClick={() => {
               const root = rootRef.current;
@@ -1801,14 +1803,14 @@ export function IndexV9Page({ rootRef, active, featuredEntries, allProjectEntrie
               <p data-reading key={index}>{paragraph}</p>
             ))}
             <div className="about-paths">
-              <a className="inline" data-cursor="link" href="#works" onClick={(event) => { event.preventDefault(); scrollTo("works"); }}>{language === "zh" ? "作品" : "Projects"} ↗︎</a>
-              <a className="inline pink" data-cursor="link" href="#journal" onClick={(event) => { event.preventDefault(); scrollTo("journal"); }}>{language === "zh" ? "手记" : "Journal"} ↗︎</a>
+              <a className="inline" data-cursor="link" href="#works" onClick={follow}>{language === "zh" ? "作品" : "Projects"} ↗︎</a>
+              <a className="inline pink" data-cursor="link" href="#journal" onClick={follow}>{language === "zh" ? "手记" : "Journal"} ↗︎</a>
               <a className="inline blue" data-cursor="link" href={`https://github.com/${GITHUB_USER}`} target="_blank" rel="noreferrer">GitHub ↗︎</a>
             </div>
           </AboutLinks>
           <div className="hero-contact"><ContactLinks compact /></div>
         </div>
-        <CloverLab explore={exploreRef} active={active} featuredEntries={featuredEntries} articles={articles} onNavigate={onNavigate} />
+        <CloverLab explore={exploreRef} active={active} featuredEntries={featuredEntries} articles={articles} onNavigate={scrollTo} />
       </section>
       <section id="journal" className="wrap section">
         <span className="wind-mark m2" aria-hidden="true">↗︎</span>

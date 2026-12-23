@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, type CSSProperties, type KeyboardEvent } from
 import { HEART_PETAL } from "../data/heartPalette";
 import { roomInk } from "./roomInk";
 import { MacFiles } from "./MacFiles";
+import { useMacHistory } from "../interaction/macHistory";
 import { RoomObjectIcon } from "./RoomObjectIcon";
 import { tactileFeedback } from "../interaction/tactile";
 import { hotspots, type HotspotId } from "../data/hotspots";
@@ -42,6 +43,7 @@ function moveAcrossDesk(event: KeyboardEvent<HTMLDivElement>) {
 export function RoomNavigator() {
   const { language } = useLanguage();
   const { focused, focus } = useFocusedRoom();
+  useMacHistory(focused);
   const { open, setOpen } = useRoomDirectory();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const backRef = useRef<HTMLButtonElement>(null);

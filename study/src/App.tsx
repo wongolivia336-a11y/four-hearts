@@ -10,6 +10,8 @@ import {
   useStudy,
 } from "./interaction/studyStore";
 import { tactileFeedback } from "./interaction/tactile";
+import { macDepth } from "./interaction/macHistory";
+import { backWithinSite } from "./interaction/siteHistory";
 import { Archive } from "./ui/Archive";
 import { ProjectPreviewHost } from "./ui/ProjectLink";
 import { captureIndexReturn, currentIndexReturn } from "./ui/useIndexReturn";
@@ -318,7 +320,7 @@ export default function App() {
   }, [turnPage]);
 
   const openIndex = useCallback(() => {
-    if (window.history.state?.fromFourHearts && location.hash === "#room") window.history.back();
+    if (window.history.state?.fromFourHearts && location.hash === "#room") backWithinSite(1 + macDepth());
     else turnPage("index");
   }, [turnPage]);
 
@@ -414,6 +416,10 @@ export default function App() {
         }
       }
       if (focused) {
+        if (focused === "laptop" && macDepth() > 1) {
+          backWithinSite();
+          return;
+        }
         focus(null);
         return;
       }
@@ -455,6 +461,9 @@ export default function App() {
         const root = document.querySelector<HTMLElement>("main.archive");
         const works = root?.querySelector<HTMLElement>("#works");
         if (root && works) {
+          // “View work” is a new destination after returning from the Room.
+          // Keep Back pointing to the section that originally opened it.
+          if (window.location.hash !== "#works") window.history.pushState(null, "", "#works");
           const offset = root.querySelector<HTMLElement>(".nav")?.offsetHeight ?? 0;
           // The cover must already be under the visitor's finger when it receives focus.
           root.scrollBy({
@@ -477,7 +486,6 @@ export default function App() {
 
   return (
     <div className={["app", isNight && "app--evening"].filter(Boolean).join(" ")}>
-      <ProjectPreviewHost />
       {roomMounted && (
         <RoomRevealSurface
           progress={revealProgress}
@@ -540,6 +548,9 @@ export default function App() {
           {roomInteractive && focused !== "portfolio" && <RoomExitButton ref={roomExitRef} onClick={() => openIndex()} />}
         </RoomRevealSurface>
       )}
+
+      <ProjectPreviewHost ready={route.view === "index" || !!roomError ||
+        (roomInteractive && (!history.state?.mac || focused === "laptop"))} />
 
       <audio ref={audioRef} src="/audio/now-playing.mp3" loop preload="none"
         onPlaying={() => setSpeakerPlaying("loop", true)}

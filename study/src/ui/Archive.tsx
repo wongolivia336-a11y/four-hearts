@@ -332,7 +332,7 @@ export function Archive({
     setActiveTheme(initialTheme);
     setViewMode(initialFocused ? "focused" : "overview");
   }, [initialFocused, initialTheme]);
-  const scrollToSection = useCallback((id: string) => {
+  const scrollToSection = useCallback((id: string, behavior?: ScrollBehavior) => {
     setMenuOpen(false);
     const container = archiveRef.current;
     const target = container?.querySelector<HTMLElement>(`#${id}`);
@@ -345,7 +345,7 @@ export function Archive({
       : container.scrollTop + target.getBoundingClientRect().top - container.getBoundingClientRect().top - navHeight;
     container.scrollTo({
       top: Math.max(0, destination),
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      behavior: behavior ?? (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"),
     });
   }, []);
 
@@ -835,7 +835,6 @@ export function Archive({
         <div className={!worldFocused ? "v9-detail-layer" : undefined} style={{ visibility: selectedProject ? "hidden" : undefined }} aria-hidden={selectedProject ? true : undefined} inert={Boolean(selectedProject)} onClick={(event) => { if (!worldFocused && event.target === event.currentTarget) onQuickReadClose(); }}>
           <QuickReadPage
             pageId={reader}
-            initialProjectId={projectId}
             educationFolder={educationFolder}
             bioAZProject={bioAZProject}
             onBioAZProjectChange={setBioAZProject}

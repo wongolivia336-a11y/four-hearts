@@ -1,4 +1,5 @@
 import { tactileFeedback } from "../interaction/tactile";
+import { useLanguage } from "../i18n";
 import { useEffect, useLayoutEffect, useId, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 
 export type IndexSectionKind = "works" | "journal" | "experience" | "education";
@@ -14,6 +15,11 @@ export function IndexSectionAction({
   onClick: () => void;
   buttonRef?: RefObject<HTMLButtonElement | null>;
 }) {
+  const { language } = useLanguage();
+  const directory = kind === "works" || kind === "journal";
+  const caption = directory
+    ? (language === "zh" ? "目录" : "Index")
+    : (language === "zh" ? "档案" : "Archive");
   return (
     <button
       className="v9-section-action"
@@ -37,7 +43,7 @@ export function IndexSectionAction({
         {kind === "experience" && <path d="M8.5 4.5h7M12 4.5v3M6.2 8h11.6v11.5H6.2zM9 11h6M9 14h4" />}
         {kind === "education" && <path d="M4.5 8V5.8h7l2 2.2h6v11H4.5zM4.8 10h14.4" />}
       </svg>
-      <span className="sr-only">{label}</span>
+      <span>{caption}</span>
     </button>
   );
 }

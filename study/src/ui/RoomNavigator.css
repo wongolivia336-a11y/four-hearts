@@ -208,6 +208,17 @@
   pointer-events: auto;
 }
 .mac-files::backdrop { background: #1c1f174d; }
+.mac-files .archive__project-toolbar { justify-content: space-between; gap: 8px; }
+.mac-files .archive__project-detail:focus { outline: none; }
+.mac-files .archive__project-toolbar .archive__back {
+  min-height: 44px;
+  gap: 6px;
+  white-space: nowrap;
+}
+@media (max-width: 610px) {
+  .mac-files .archive__project-toolbar { gap: 3px; padding-inline: 12px; }
+  .mac-files .archive__project-toolbar:has(.case-menu) .archive__back { max-width: none; flex: none; }
+}
 .mac-files__list {
   padding: 0 22px 18px;
   background: #fffef7;
@@ -266,6 +277,11 @@
 .mac-files__live:is(:hover,:focus-visible), .mac-files__views button:hover { background: #bccbaa42; }
 .mac-files__list header > button { justify-content: center; width:44px; height:44px; font-size:22px; border:0; }
 .mac-files__list img { image-rendering: pixelated; }
+.mac-files__list :is([data-mac-file], .mac-files__live):focus {
+  --room-stroke: 1;
+  background: #bccbaa42;
+  border-radius: 5px;
+}
 
 /* Projected labels keep a legible paper size at every camera distance.
    The anchor itself must never take a raycast away from the object below. */

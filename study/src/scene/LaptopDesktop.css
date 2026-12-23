@@ -233,6 +233,17 @@
   cursor: grab;
 }
 .laptop-os__titlebar:active { cursor: grabbing; }
+.laptop-os .laptop-os__back {
+  flex: none;
+  padding: 0 7px;
+  height: var(--os-control-height);
+  color: var(--os-ink);
+  background: var(--os-paper);
+  border: 1px solid var(--os-line);
+  border-radius: var(--os-control-radius);
+  font: 600 11px/1 var(--font-sans);
+}
+.laptop-os .laptop-os__back:is(:hover, :focus-visible) { background: #fff3cc; }
 .laptop-os__titlebar strong { flex: 1; min-width: 0; overflow: hidden; font-size: 11.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .laptop-os__title-icon { font-size: 13px; color: rgb(255 255 255 / 90%); }
 .laptop-os__window-actions { display: flex; gap: 3px; }
