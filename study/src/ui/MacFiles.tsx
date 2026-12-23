@@ -1,36 +1,56 @@
 import { ProjectLink } from "./ProjectLink";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { ProjectDetail } from "./Archive";
 import { projectText, useLanguage } from "../i18n";
 import type { ArchiveEntry } from "../data/library";
 import { projects, siteCount, repositoryCount, type FileView } from "../data/macSites";
 import { onMacFileOpen } from "../interaction/macFile";
+import { useReaderState } from "./useReaderState";
 
 /** Keep the room mounted and restore focus to the same file or board button. */
-export function RoomProjectDialog({ entry, backLabel, onBack }: {
-  entry: ArchiveEntry;
+export function RoomProjectDialog({ entry, backLabel, onBack, listLabel, children }: {
+  entry: ArchiveEntry | undefined;
   backLabel: string;
   onBack: () => void;
+  listLabel?: string;
+  children?: ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const detail = useRef<HTMLElement>(null);
+  const lastFile = useRef<string | null>(null);
   useLayoutEffect(() => {
     const modal = dialog.current!;
     modal.showModal();
-    detail.current?.focus({ preventScroll: true });
     return () => modal.close();
   }, []);
 
+  // A list and its file share one modal so that restoring both on reload
+  // cannot put an invisible dialog in front of the project.
+  useLayoutEffect(() => {
+    if (entry) {
+      lastFile.current = entry.id;
+      detail.current?.focus({ preventScroll: true });
+    } else if (lastFile.current) {
+      const row = dialog.current?.querySelector<HTMLButtonElement>(`[data-mac-file="${lastFile.current}"]`);
+      row?.focus({ preventScroll: true });
+      row?.scrollIntoView({ block: "nearest", behavior: "instant" });
+      lastFile.current = null;
+    }
+  }, [entry]);
+
   return (
-    <dialog ref={dialog} className="mac-files" aria-labelledby="project-detail-title"
+    <dialog ref={dialog} className="mac-files" aria-labelledby={entry ? "project-detail-title" : undefined}
+      aria-label={entry ? undefined : listLabel}
       onKeyDown={(event) => event.stopPropagation()}
+      onClick={event => { if (event.target === event.currentTarget) onBack(); }}
       onCancel={(event) => { event.preventDefault(); onBack(); }}>
-      <div className="v9-detail-layer" onClick={(event) => {
+      {children}
+      {entry && <div className="v9-detail-layer" onClick={(event) => {
         if (event.target === event.currentTarget) onBack();
       }}>
         <ProjectDetail entry={entry} detailRef={detail} transition="entered" origin={{ x: 0, y: 0 }}
           backLabel={backLabel} onBack={onBack} />
-      </div>
+      </div>}
     </dialog>
   );
 }
@@ -39,46 +59,49 @@ export function RoomProjectDialog({ entry, backLabel, onBack }: {
 export function MacFiles({ paper = false }: { paper?: boolean }) {
   const { language } = useLanguage();
   const zh = language === "zh";
-  const dialog = useRef<HTMLDialogElement>(null);
-  const detail = useRef<HTMLElement>(null);
-  const lastFile = useRef<HTMLButtonElement>(null);
-  const [entry, setEntry] = useState<ArchiveEntry | null>(null);
-  const [directFile, setDirectFile] = useState<ArchiveEntry | null>(null);
-  useEffect(() => {
-    if (!paper) return onMacFileOpen(setDirectFile);
-  }, [paper]);
-  const [view, setView] = useState<FileView>("all");
   const list = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const [view, setView] = useReaderState<FileView>("macList");
+  const [file, setFile] = useReaderState<string>("macFile");
+  const entry = projects.find(item => item.entry.id === file)?.entry;
+  const listOpen = view !== null;
+  const isOpen = listOpen || Boolean(entry);
+  const wasOpen = useRef(false);
+  const label = zh ? "电脑里的作品" : "Projects on this Mac";
+  const backToMac = zh ? "返回电脑" : "Back to Mac";
+
+  useLayoutEffect(() => {
+    if (!paper) return onMacFileOpen(item => setFile(item.id));
+  }, [paper, setFile]);
+
+  // After a refresh there may be no original icon for the dialog to focus.
+  useLayoutEffect(() => {
+    if (wasOpen.current && !isOpen && document.activeElement === document.body) {
+      trigger.current?.focus({ preventScroll: true });
+    }
+    wasOpen.current = isOpen;
+  }, [isOpen]);
+
   const selectView = (next: FileView) => {
+    if (next === view) return;
     if (list.current) list.current.scrollTop = 0;
     setView(next);
   };
-  const label = zh ? "电脑里的作品" : "Projects on this Mac";
-
-  useEffect(() => {
-    if (entry) detail.current?.focus({ preventScroll: true });
-    else lastFile.current?.focus({ preventScroll: true });
-  }, [entry]);
 
   return <>
-    {directFile && <RoomProjectDialog entry={directFile}
-      backLabel={zh ? "返回电脑" : "Back to Mac"} onBack={() => setDirectFile(null)} />}
-    <button type="button" className="mac-files-open" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
+    <button ref={trigger} type="button" className="mac-files-open" aria-haspopup="dialog" onClick={event => {
+      event.currentTarget.focus({ preventScroll: true });
+      selectView("all");
+    }}>
       <span className="mac-files-open__label">{paper ? (zh ? "打开文件" : "Open files") : (zh ? "作品列表" : "Projects") + " (" + projects.length + ")"} <span className="room-guide__arrow" aria-hidden="true">↗</span></span>
     </button>
-    <dialog ref={dialog} className="mac-files" aria-label={label} onClose={() => { setEntry(null); selectView("all"); }}
-      onKeyDown={(event) => {
-        if (event.key !== "Escape") return;
-        event.stopPropagation();
-        if (entry) { event.preventDefault(); setEntry(null); }
-      }}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) dialog.current?.close();
-      }}>
-      <div className="mac-files__list" ref={list} hidden={Boolean(entry)}>
+    {isOpen && <RoomProjectDialog entry={entry} listLabel={label}
+      backLabel={listOpen ? (zh ? "返回作品列表" : "Back to files") : backToMac}
+      onBack={() => entry ? setFile(null) : setView(null)}>
+      {view && <div className="mac-files__list" ref={list} hidden={Boolean(entry)}>
         <header>
           <h2>{label}</h2>
-          <button type="button" onClick={() => dialog.current?.close()} aria-label={zh ? "返回电脑" : "Back to Mac"}>×</button>
+          <button type="button" onClick={() => setView(null)} aria-label={paper ? (zh ? "关闭列表" : "Close list") : backToMac}>×</button>
           <div className="mac-files__views" role="group" aria-label={zh ? "显示内容" : "Show"}>
             <button type="button" aria-pressed={view === "all"} onClick={() => selectView("all")}>{zh ? "作品档案" : "All files"} · {projects.length}</button>
             <button type="button" aria-pressed={view === "sites"} onClick={() => selectView("sites")}>{zh ? "在线预览" : "Live sites"} · {siteCount}</button>
@@ -95,20 +118,16 @@ export function MacFiles({ paper = false }: { paper?: boolean }) {
             </ProjectLink>
           ));
         }) : projects.map(({ entry: item }) => (
-          <button key={item.id} type="button" data-mac-file={item.id} onClick={(event) => {
-            lastFile.current = event.currentTarget;
-            setEntry(item);
+          <button key={item.id} type="button" data-mac-file={item.id} aria-haspopup="dialog" onClick={(event) => {
+            event.currentTarget.focus({ preventScroll: true });
+            setFile(item.id);
           }}>
             <img src={item.desktopIcon} width="26" height="26" alt="" />
             <span>{projectText(item, language).title}</span>
             <span aria-hidden="true">↗</span>
           </button>
         ))}
-      </div>
-      {entry && <div className="v9-detail-layer">
-        <ProjectDetail entry={entry} detailRef={detail} transition="entered" origin={{ x: 0, y: 0 }}
-          backLabel={zh ? "返回作品列表" : "Back to files"} onBack={() => setEntry(null)} />
       </div>}
-    </dialog>
+    </RoomProjectDialog>}
   </>;
 }

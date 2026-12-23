@@ -1,41 +1,29 @@
 import { useLayoutEffect, useRef, useState, type ComponentPropsWithoutRef } from "react";
 import { createPortal } from "react-dom";
-import { projects } from "../data/macSites";
+import { demos, openProjectPreview, registerProjectPreview } from "../interaction/projectPreview";
 import { projectText } from "../i18n";
 import { useReaderState } from "./useReaderState";
 import "./ProjectLink.css";
 
 // Only embed the exact public demos in our catalogue. Source code, articles,
 // downloads and modified clicks keep the browser's usual link behaviour.
-const demos = new Map(projects.flatMap(({ entry, sites }) =>
-  sites.map(({ url, index }) => [url, { entry, index }] as const)
-));
-
-// The 3D Mac uses a separate React root. Route it and the Index through
-// one viewer, even when the same URL occurs in several files on the page.
-let openDemo: ((url: string) => void) | undefined;
-
 export function ProjectLink({ href, onClick, ...props }: ComponentPropsWithoutRef<"a">) {
   if (!href || !demos.has(href)) return <a {...props} href={href} onClick={onClick} />;
 
   return <a {...props} href={href} aria-haspopup="dialog" onClick={event => {
     onClick?.(event);
     if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
-        event.altKey || event.shiftKey || !window.HTMLDialogElement?.prototype.showModal || !openDemo) return;
-    event.preventDefault();
+        event.altKey || event.shiftKey) return;
     event.currentTarget.focus({ preventScroll: true });
-    openDemo(href);
+    if (openProjectPreview(href)) event.preventDefault();
   }} />;
 }
 
-export function ProjectPreviewHost() {
+export function ProjectPreviewHost({ ready }: { ready: boolean }) {
   const [url, select] = useReaderState<string>("demo");
-  useLayoutEffect(() => {
-    openDemo = select;
-    return () => { openDemo = undefined; };
-  }, [select]);
+  useLayoutEffect(() => registerProjectPreview(select), [select]);
 
-  return url && demos.has(url)
+  return ready && url && demos.has(url)
     ? createPortal(<ProjectPreview key={url} url={url} dismiss={() => select(null)} />, document.body)
     : null;
 }
@@ -48,6 +36,11 @@ function ProjectPreview({ url, dismiss }: { url: string; dismiss: () => void }) 
   const zh = document.documentElement.lang.startsWith("zh");
   const text = projectText(entry, zh ? "zh" : "en");
   const title = index ? text.title + " · " + text.links[index] : text.title;
+  const readers = history.state?.readers;
+  const backLabel = readers?.macFile ? (zh ? "返回作品" : "Back to project")
+    : readers?.macList ? (zh ? "返回作品列表" : "Back to files")
+    : history.state?.mac ? (zh ? "返回电脑" : "Back to Mac")
+    : (zh ? "返回" : "Back");
 
   useLayoutEffect(() => {
     const modal = dialog.current!;
@@ -69,7 +62,7 @@ function ProjectPreview({ url, dismiss }: { url: string; dismiss: () => void }) 
       onClick={event => event.stopPropagation()}
       onPointerDown={event => event.stopPropagation()}>
       <header>
-        <button type="button" onClick={back}>← {zh ? "返回" : "Back"}</button>
+        <button type="button" onClick={back}>← {backLabel}</button>
         <strong title={title}>{title}</strong>
         <button type="button" aria-label={zh ? "重新载入" : "Reload"} onClick={() => {
           setLoading(true);

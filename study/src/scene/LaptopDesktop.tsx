@@ -1,9 +1,12 @@
 import { ProjectLink } from "../ui/ProjectLink";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { openProjectPreview } from "../interaction/projectPreview";
+import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import type { ArchiveEntry } from "../data/library";
 import { projects, siteCount, repositoryCount, type FileView } from "../data/macSites";
 import { GITHUB_USER } from "../data/links";
 import { openMacFile } from "../interaction/macFile";
+import { backWithinSite } from "../interaction/siteHistory";
+import { useCompactRoom } from "../interaction/useCompactRoom";
 import { projectText, type Language } from "../i18n";
 import { DESK_FACE } from "../brand/deskFace";
 import "./LaptopDesktop.css";
@@ -172,12 +175,13 @@ function WebsiteFrame({ project, mode, revision, language }: {
 
 export function LaptopDesktop({ language }: { language: Language }) {
   const zh = language === "zh";
+  const compact = useCompactRoom();
   const [skin, setSkin] = useState<Skin>(() => {
     const stored = readStored(SKIN_KEY, "win98");
     return stored === "system7" || stored === "aqua" ? stored : "win98";
   });
   const [note, setNote] = useState(() => readStored(NOTE_KEY, ""));
-  const [windows, setWindows] = useState<WindowState[]>([]);
+  const [windows, setWindows] = useState<WindowState[]>(() => history.state?.macWindows ?? []);
   const [startOpen, setStartOpen] = useState(false);
   const [view, setView] = useState<FileView>("all");
   const [finderQuery, setFinderQuery] = useState("");
@@ -187,7 +191,10 @@ export function LaptopDesktop({ language }: { language: Language }) {
   const [draggingIcon, setDraggingIcon] = useState<string | null>(null);
   const [windowGesture, setWindowGesture] = useState<{ id: string; mode: Gesture["mode"] } | null>(null);
   const [easterEgg, setEasterEgg] = useState("");
-  const highestZ = useRef(5);
+  const highestZ = useRef(Math.max(5, ...windows.map(item => item.z)));
+  const openers = useRef(new Map<string, HTMLElement>());
+  const projectBack = useRef<HTMLButtonElement>(null);
+  const closing = useRef<string | null>(null);
   const gesture = useRef<Gesture | null>(null);
   const iconGesture = useRef<IconGesture | null>(null);
   const suppressIconClick = useRef(false);
@@ -205,6 +212,37 @@ export function LaptopDesktop({ language }: { language: Language }) {
   const active = useMemo(() => [...windows].filter((item) => !item.minimized).sort((a, b) => b.z - a.z)[0], [windows]);
   const sorted = useMemo(() => [...windows].sort((a, b) => a.z - b.z), [windows]);
   const selectedProject = (id?: string) => projects.find((item) => item.entry.id === id);
+
+  useLayoutEffect(() => {
+    if (active?.app === "browser") projectBack.current?.focus({ preventScroll: true });
+  }, [active?.id, active?.app]);
+
+  // New windows add one step. Dragging, changing tabs and raising a window
+  // stay in that step. A nested reader returning to this depth leaves the
+  // running desktop (and any search or scroll position) completely alone.
+  const restoreWindows = useEffectEvent(() => {
+    if (!history.state?.mac) return;
+    const saved: WindowState[] = history.state.macWindows ?? [];
+    if (saved.length === windows.length) return;
+    setStartOpen(false);
+    const id = closing.current ?? active?.id ?? windows.at(-1)?.id;
+    closing.current = null;
+    if (id && saved.length === windows.length - 1) {
+      // The visitor may have brought an older window to the front.
+      const remaining = windows.filter(item => item.id !== id);
+      history.replaceState({ ...history.state, macWindows: remaining }, "");
+      setWindows(remaining);
+      openers.current.get(id)?.focus({ preventScroll: true });
+    } else {
+      highestZ.current = Math.max(highestZ.current, ...saved.map(item => item.z));
+      setWindows(saved);
+    }
+  });
+  useLayoutEffect(() => {
+    const restore = () => restoreWindows();
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, []);
 
   const updateWindow = (id: string, patch: Partial<WindowState>) => {
     setWindows((items) => items.map((item) => item.id === id ? { ...item, ...patch } : item));
@@ -235,28 +273,28 @@ export function LaptopDesktop({ language }: { language: Language }) {
     const project = selectedProject(projectId);
     const id = app === "browser" && project ? `browser-${projectId}` : app;
     if (app === "browser" && !project) return;
-    if (app === "browser" && project && hasReader(project.entry)) {
+    if (app === "browser" && project && (hasReader(project.entry) || compact)) {
       setStartOpen(false);
+      if (compact && project.website && !hasReader(project.entry) && openProjectPreview(project.website)) return;
       openMacFile(project.entry);
       return;
     }
-    const z = ++highestZ.current;
-    setWindows((items) => {
-      if (items.some((item) => item.id === id)) {
-        return items.map((item) => item.id === id ? { ...item, minimized: false, z } : item);
-      }
-      const offset = items.length % 3;
-      return [...items, {
-        id, app, projectId,
-        x: 35 + offset * 16,
-        y: 42 + offset * 10,
-        width: app === "browser" ? 476 : app === "settings" ? 400 : 450,
-        height: app === "browser" ? 251 : 230,
-        z, minimized: false,
-        maximized: app === "browser",
-        tab: project?.website ? "web" : "info", revision: 0,
-      }];
-    });
+    if (windows.some(item => item.id === id)) return raiseWindow(id);
+    const opener = document.activeElement;
+    if (opener instanceof HTMLElement) openers.current.set(id, opener);
+    const offset = windows.length % 3;
+    const next: WindowState[] = [...windows, {
+      id, app, projectId,
+      x: 35 + offset * 16,
+      y: 42 + offset * 10,
+      width: app === "browser" ? 476 : app === "settings" ? 400 : 450,
+      height: app === "browser" ? 251 : 230,
+      z: ++highestZ.current, minimized: false,
+      maximized: app === "browser",
+      tab: project?.website ? "web" : "info", revision: 0,
+    }];
+    history.pushState({ ...history.state, macWindows: next }, "");
+    setWindows(next);
     setStartOpen(false);
   };
 
@@ -312,7 +350,10 @@ export function LaptopDesktop({ language }: { language: Language }) {
     event.stopPropagation();
   };
 
-  const closeWindow = (id: string) => setWindows((items) => items.filter((item) => item.id !== id));
+  const closeWindow = (id: string) => {
+    closing.current = id;
+    backWithinSite();
+  };
   const beginGesture = (event: PointerEvent<HTMLDivElement>, item: WindowState, mode: Gesture["mode"]) => {
     if (event.button !== 0 || (event.target as HTMLElement).closest("button") || item.maximized) return;
     raiseWindow(item.id);
@@ -424,6 +465,7 @@ export function LaptopDesktop({ language }: { language: Language }) {
             onPointerCancel={endIconDrag}
             onClick={(event) => {
               if (suppressIconClick.current) { suppressIconClick.current = false; event.preventDefault(); return; }
+              event.currentTarget.focus({ preventScroll: true });
               openApp("browser", entry.id);
             }}
             aria-label={title + " · " + action}
@@ -456,7 +498,12 @@ export function LaptopDesktop({ language }: { language: Language }) {
             onPointerDown={() => { if (active?.id !== item.id) raiseWindow(item.id); }}
           >
             <div className="laptop-os__titlebar" onPointerDown={(event) => beginGesture(event, item, "move")} onPointerMove={moveGesture} onPointerUp={endGesture} onPointerCancel={endGesture} onDoubleClick={(event) => { if (!(event.target as HTMLElement).closest("button")) updateWindow(item.id, { maximized: !item.maximized }); }}>
-              <span className="laptop-os__title-icon" aria-hidden="true">{appGlyphs[item.app]}</span>
+              {item.app === "browser" ? (
+                <button type="button" ref={active?.id === item.id ? projectBack : undefined}
+                  className="laptop-os__back" onClick={() => closeWindow(item.id)}>
+                  ← {zh ? "返回" : "Back"}
+                </button>
+              ) : <span className="laptop-os__title-icon" aria-hidden="true">{appGlyphs[item.app]}</span>}
               <strong>{windowTitle(item)}</strong>
               <div className="laptop-os__window-actions">
                 <button type="button" onClick={() => updateWindow(item.id, { minimized: true })} aria-label={zh ? "最小化" : "Minimize"} title={zh ? "最小化" : "Minimize"}>
@@ -530,7 +577,10 @@ export function LaptopDesktop({ language }: { language: Language }) {
                     </>;
                     return url
                       ? <ProjectLink key={url} href={url} target="_blank" rel="noopener noreferrer">{row}</ProjectLink>
-                      : <button type="button" key={entry.id} onClick={() => openApp("browser", entry.id)}>{row}</button>;
+                      : <button type="button" key={entry.id} onClick={event => {
+                        event.currentTarget.focus({ preventScroll: true });
+                        openApp("browser", entry.id);
+                      }}>{row}</button>;
                   })}
                   {!finderRows.length && <p role="status">{zh ? "没有匹配的作品" : "No matches"}</p>}
                 </div>

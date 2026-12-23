@@ -15,7 +15,6 @@ const pageIndex: Record<QuickReadPageId, number> = { experience: 1, education: 2
 
 type QuickReadPageProps = {
   pageId: QuickReadPageId;
-  initialProjectId?: string;
   educationFolder?: EducationFolderId;
   bioAZProject: BioAZProjectId;
   onBioAZProjectChange: (project: BioAZProjectId) => void;
@@ -72,34 +71,25 @@ function ExperiencePage({ language, bioAZProject, onBioAZProjectChange, onProjec
   );
 }
 
-function WorkPage({ language, entries, initialProjectId, onProjectOpen }: {
-  initialProjectId?: string;
+function WorkPage({ language, entries, onProjectOpen }: {
   language: "en" | "zh";
   entries: ArchiveEntry[];
   onProjectOpen: QuickReadPageProps["onProjectOpen"];
 }) {
   const zh = language === "zh";
   const featuredEntries = entries.slice(0, 3);
-  const [selectedIndex, setSelectedIndex] = useState(() => Math.max(0, featuredEntries.findIndex(entry => entry.id === initialProjectId)));
+  const action = zh ? "查看项目" : "View project";
   const posterRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const illustrations: Record<string, string> = {
     "bioaz-agent-workbench": "/visuals/quick-read/work/bioaz-agent-workbench.png",
     "knock-knock": "/visuals/quick-read/work/knock-knock-care.png",
     qiaopi: "/visuals/quick-read/work/qiaopi-letter-routes.png",
   };
-  const selectedEntry = featuredEntries[selectedIndex];
-  const selectedText = selectedEntry ? projectText(selectedEntry, language) : null;
-  const selectedTheme = selectedEntry ? themeText(selectedEntry.primaryTheme, language) : null;
-  const selectPoster = (index: number) => {
-    if (!featuredEntries.length) return;
-    setSelectedIndex((index + featuredEntries.length) % featuredEntries.length);
-  };
   return (
     <div className="quick-read-page__content quick-read-page__content--work">
       <div className="quick-read-page__intro">
         <p className="quick-read-page__eyebrow">03 / {zh ? "精选作品" : "SELECTED WORK"}</p>
         <h1 id="quick-read-title" tabIndex={-1}>{zh ? "工作台、机器人和一封家书" : "A workbench, a robot and a letter home"}</h1>
-        <p>{zh ? "点海报或按左右方向键，切换项目简介。" : "Select a poster or use the arrow keys to preview a project."}</p>
       </div>
 
       <div className="quick-read-page__poster-grid">
@@ -108,20 +98,25 @@ function WorkPage({ language, entries, initialProjectId, onProjectOpen }: {
           const definition = themeText(entry.primaryTheme, language);
           const illustration = illustrations[entry.id];
           return (
-              <article className="quick-read-page__poster-card" key={entry.id} style={{ "--poster-accent": definition.accent } as CSSProperties}>
+            <article className="quick-read-page__poster-card" key={entry.id} style={{ "--poster-accent": definition.accent } as CSSProperties}>
               <button
                 ref={(node) => { posterRefs.current[index] = node; }}
                 type="button"
                 className="quick-read-page__poster-open"
-                data-selected={selectedIndex === index ? "true" : "false"}
-                aria-pressed={selectedIndex === index}
-                aria-label={`${localized.title} — ${selectedIndex === index ? (zh ? "当前选中海报" : "Selected poster") : (zh ? "选择海报" : "Select poster")}`}
-                onClick={() => selectPoster(index)}
+                data-project-entry={entry.id}
+                data-project-context="quick-read"
+                aria-label={`${localized.title} — ${action}`}
+                aria-describedby={`quick-summary-${entry.id}`}
+                aria-haspopup="dialog"
+                onClick={event => {
+                  event.currentTarget.focus({ preventScroll: true });
+                  const rect = event.currentTarget.getBoundingClientRect();
+                  onProjectOpen(entry, { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
+                }}
                 onKeyDown={(event) => {
                   if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
                   event.preventDefault();
                   const next = (index + (event.key === "ArrowRight" ? 1 : -1) + featuredEntries.length) % featuredEntries.length;
-                  selectPoster(next);
                   posterRefs.current[next]?.focus();
                 }}
               >
@@ -132,54 +127,21 @@ function WorkPage({ language, entries, initialProjectId, onProjectOpen }: {
                       ? <img src={entry.cover} alt="" loading="lazy" decoding="async" />
                       : <span className="quick-read-page__poster-fallback">{definition.shortLabel}</span>}
                   <span className="quick-read-page__poster-number">{String(index + 1).padStart(2, "0")}</span>
-                  <span className="quick-read-page__poster-open-label">{zh ? "项目预览" : "PREVIEW"} <i aria-hidden="true">↗</i></span>
                 </span>
                 <span className="quick-read-page__poster-meta"><span>{definition.label}</span><span>{entry.year}</span></span>
                 <strong>{localized.title}</strong>
-                <span className="quick-read-page__poster-summary">{localized.summary}</span>
+                <span className="quick-read-page__poster-summary" id={`quick-summary-${entry.id}`}>{localized.summary}</span>
+                <span className="quick-read-page__poster-open-label">{action} <i aria-hidden="true">↗</i></span>
               </button>
             </article>
           );
         })}
       </div>
-
-      {selectedEntry && selectedText && selectedTheme && (
-        <section className="quick-read-page__work-detail" aria-live="polite" aria-atomic="true">
-          <div className="quick-read-page__work-story" key={selectedEntry.id}>
-            <p className="quick-read-page__eyebrow">{String(selectedIndex + 1).padStart(2, "0")} / {selectedTheme.label} · {selectedEntry.year}</p>
-            <h2>{selectedText.title}</h2>
-            <p>{selectedText.summary}</p>
-          </div>
-          <div
-            className="quick-read-page__work-controls"
-            role="group"
-            aria-label={zh ? "浏览精选项目" : "Browse selected projects"}
-            style={{ "--work-progress": `${((selectedIndex + 1) / featuredEntries.length) * 100}%` } as CSSProperties}
-          >
-            <button type="button" className="quick-read-page__work-turn" onClick={() => selectPoster(selectedIndex - 1)} aria-label={zh ? "上一张海报" : "Previous poster"}>←</button>
-            <span>{String(selectedIndex + 1).padStart(2, "0")} / {String(featuredEntries.length).padStart(2, "0")}</span>
-            <button type="button" className="quick-read-page__work-turn" onClick={() => selectPoster(selectedIndex + 1)} aria-label={zh ? "下一张海报" : "Next poster"}>→</button>
-            <button
-              type="button"
-              className="quick-read-page__work-open"
-              data-project-entry={selectedEntry.id}
-              data-project-context="quick-read"
-              onClick={(event) => {
-                event.currentTarget.focus({ preventScroll: true });
-                const rect = event.currentTarget.getBoundingClientRect();
-                onProjectOpen(selectedEntry, { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
-              }}
-            >
-              {zh ? "查看项目" : "View project"}<span aria-hidden="true">↗</span>
-            </button>
-          </div>
-        </section>
-      )}
     </div>
   );
 }
 
-export function QuickReadPage({ pageId, initialProjectId, educationFolder = "zhenru", bioAZProject, onBioAZProjectChange, backLabel, entries, onBack, onNavigate, onProjectOpen }: QuickReadPageProps) {
+export function QuickReadPage({ pageId, educationFolder = "zhenru", bioAZProject, onBioAZProjectChange, backLabel, entries, onBack, onNavigate, onProjectOpen }: QuickReadPageProps) {
   const { language, copy } = useLanguage();
   const rootRef = useRef<HTMLElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
@@ -258,7 +220,7 @@ export function QuickReadPage({ pageId, initialProjectId, educationFolder = "zhe
 
       {pageId === "experience" && <ExperiencePage language={language} bioAZProject={bioAZProject} onBioAZProjectChange={onBioAZProjectChange} onProjectOpen={onProjectOpen} />}
       {pageId === "education" && <EducationArchive language={language} initialFolder={educationFolder} />}
-      {pageId === "work" && <WorkPage language={language} initialProjectId={initialProjectId} entries={entries} onProjectOpen={onProjectOpen} />}
+      {pageId === "work" && <WorkPage language={language} entries={entries} onProjectOpen={onProjectOpen} />}
       <footer className="quick-read-page__footer"><span>FOUR HEARTS · OLIVIA WONG</span><span>{String(pageIndex[pageId]).padStart(2, "0")} / 03</span></footer>
     </section>
   );
