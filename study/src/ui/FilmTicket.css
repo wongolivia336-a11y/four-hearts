@@ -69,6 +69,9 @@
 .film-seat[data-film="butterfly-tv"] .film-ticket__title small { color: #f4cfdd; }
 .film-seat[data-film="butterfly-tv"] .film-ticket__stub { color: #d3fc8e; border-color: #f1d6a699; }
 .film-invite .film-seat[data-film="butterfly-tv"] .film-ticket:focus-visible { outline-color: #d3fc8e; }
+@media (max-width: 1080px) {
+  .film-invite:lang(en) .film-seat[data-film="butterfly-tv"] { flex-basis: 100%; justify-content: center; }
+}
 @media (max-width: 910px) {
   .film-invite .film-seat[data-film="butterfly-tv"] { flex-basis: 100%; justify-content: center; }
 }

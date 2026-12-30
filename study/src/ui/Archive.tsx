@@ -176,6 +176,17 @@ export function ProjectDetail({
   const definition = themeText(entry.primaryTheme, language);
   const localized = projectText(entry, language);
   const Reader = caseReaders[entry.id];
+  useEffect(() => {
+    if (entry.id !== "butterfly-tv" || transition === "exiting") return;
+    const closeScreening = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin || event.data?.type !== "butterfly-tv-close") return;
+      const player = detailRef.current?.querySelector("iframe");
+      if (player && event.source === player.contentWindow) onBack();
+    };
+    window.addEventListener("message", closeScreening);
+    return () => window.removeEventListener("message", closeScreening);
+  }, [entry.id, transition, detailRef, onBack]);
+
   return (
     <section
       id="theme-panel"
