@@ -69,18 +69,19 @@ function Work({ entry, onOpen, featured }: {
     onOpen(entry, { x: box.left + box.width / 2, y: box.top + box.height / 2 });
   };
   if (featured && entry.screening) {
-    const { artwork, seconds } = entry.screening;
+    const { artwork, seconds, episodes } = entry.screening;
     return (
       <article className="catalog-screening" data-film={entry.id}>
         <button type="button" data-cursor="link" data-project-entry={entry.id}
           data-project-context="all-projects" onClick={open}>
           <img src={artwork} alt="" loading="lazy" decoding="async" />
           <span>
-            <small>{zh ? "独立动画" : "Animated short"}　<time dateTime={`PT${seconds}S`}>{filmTime(seconds)}</time></small>
+            <small>{episodes ? (zh ? "第一季 · " + episodes + " 部" : "Season 1 · " + episodes + " shorts") : (zh ? "独立动画" : "Animated short")}　<time dateTime={`PT${seconds}S`}>{filmTime(seconds)}</time></small>
             <strong>{work.title}</strong>
+            {episodes && <span className="catalog-screening__line">{zh ? "各位已经睡着的观众，晚上好。" : "Good evening to everyone already asleep."}</span>}
             <span className="catalog-screening__action">
               <svg width="11" height="12" aria-hidden="true"><path fill="currentColor" d="M1 1 10 6 1 11Z"/></svg>
-              {zh ? "看短片与手记" : "Film & notes"}
+              {episodes ? (zh ? "进入放映室" : "Watch the series") : (zh ? "看短片与手记" : "Film & notes")}
             </span>
           </span>
         </button>

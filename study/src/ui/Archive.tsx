@@ -33,7 +33,7 @@ const KnockCase = lazy(() => import("./KnockCase").then(module => ({ default: mo
 const StudioCase = lazy(() => import("./StudioCase"));
 const PeekabooCase = lazy(() => import("./PeekabooCase"));
 const MotionCase = lazy(() => import("./MotionCase"));
-const DreamCase = lazy(() => import("./DreamCase"));
+const ScreeningCase = lazy(() => import("./DreamCase"));
 const caseReaders: Partial<Record<string, React.ComponentType<{entry: ArchiveEntry}>>> = {
   "zhenru-temple": ZhenruStudy,
   qiaopi: Qiaopi,
@@ -43,7 +43,8 @@ const caseReaders: Partial<Record<string, React.ComponentType<{entry: ArchiveEnt
   yugo: StudioCase,
   "street-stall": StudioCase,
   "motion-studies": MotionCase,
-  "a-dream": DreamCase,
+  "a-dream": ScreeningCase,
+  "butterfly-tv": ScreeningCase,
   peekaboo: PeekabooCase,
 };
 

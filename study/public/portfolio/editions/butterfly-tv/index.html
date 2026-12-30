@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>蝴蝶电视台 · 第一季 | Butterfly TV</title>
+<meta name="description" content="各位已经睡着的观众，晚上好。王心蕊的 21 部深夜动画，29 分 18 秒。">
+<meta name="theme-color" content="#170c25">
+<meta property="og:type" content="website">
+<meta property="og:title" content="蝴蝶电视台 · 第一季">
+<meta property="og:description" content="机器做梦，精卫打卡，女娲今晚想准时回家吃饭。21 部动画，29 分 18 秒。">
+<meta property="og:image" content="https://all-about-me-phi.vercel.app/portfolio/editions/butterfly-tv/art/station.jpg">
+<meta property="og:url" content="https://all-about-me-phi.vercel.app/tv">
+<link rel="canonical" href="https://all-about-me-phi.vercel.app/tv">
+<link rel="icon" type="image/svg+xml" href="/portfolio/editions/butterfly-tv/ticket.svg">
+<style>
+:root{--cream:#fff0cb;--paper:#f7ebcc;--mint:#d4fe76;--red:#a02935;--ink:#221326;--dim:#c0afbc;--song:STZhongsong,'Songti SC',SimSun,serif;--brush:STXingkai,KaiTi,STKaiti,serif;--mono:Consolas,'Courier New',monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#110c20;color:var(--cream);font:15px/1.55 'Microsoft YaHei','PingFang SC',sans-serif;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-2;background:radial-gradient(ellipse at 23% 35%,#552344af 0,transparent 59%),radial-gradient(ellipse at 47% 24%,#2c205b 0,transparent 70%),#110c20}
+#stars{position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.75}
+a,button{cursor:pointer;color:inherit} a{text-decoration-thickness:1px;text-underline-offset:4px}
+button{font:inherit;border:0;background:none;padding:0}button:disabled{opacity:.3;cursor:default}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #d37c3d;outline-offset:2px}button:not(:disabled):hover,a:hover{filter:brightness(1.09)}
+.mono{font:14px var(--mono);letter-spacing:1px}.cut{background:linear-gradient(90deg,#f8f4df 14.28%,#ffda73 14.28% 28.56%,#8be9da 28.56% 42.84%,#d0ed6b 42.84% 57.12%,#eb89c2 57.12% 71.4%,#e3465a 71.4% 85.68%,#5969ce 85.68%);display:inline-block;width:84px;height:6px}
+.wrap{width:min(1400px,93vw);margin:auto;padding-bottom:36px}
+header,footer,.unit,.tune,nav,.liner,.navmain,.logo,.brand,.mark{display:flex;align-items:center}
+header{justify-content:space-between;min-height:92px;gap:20px;border-bottom:1px solid #f5d48455;margin-bottom:24px}
+.logo{gap:14px;text-decoration:none}h1,h2,p,h3{margin:0}
+.bug{width:60px;color:var(--mint);filter:drop-shadow(2px 4px 0 #090012);transform:rotate(-6deg)}
+h1{font:44px/1 var(--brush);color:#ffe6a0;letter-spacing:1px;text-shadow:0 3px #ad233b,3px 4px #0a0015;transform:rotate(-2deg)}
+.brand{gap:20px}.season{font:17px var(--song);letter-spacing:.15em;padding-left:20px;border-left:1px solid #ffe7c24d}
+.tune{gap:19px;letter-spacing:.14em;color:#f4dab8;font-size:13px}.tune a{font:15px var(--song);text-decoration:none}.tune a:hover{color:var(--mint)}
+main{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(342px,1fr);gap:clamp(24px,3vw,52px);align-items:start}
+.frame{position:relative;padding:8px;border-radius:19px;border:1px solid #daaa64;background:linear-gradient(135deg,#76575d,#190e24 22%,#170c1d 70%,#4d3448);box-shadow:inset 0 0 0 4px #261627,0 16px 40px #08021288}
+.screen{position:relative;width:100%;aspect-ratio:4/3;background:#080513;border-radius:12px;overflow:hidden}
+video,.cover,.cover img{width:100%;height:100%;display:block;object-fit:contain;position:absolute;inset:0}
+.cover{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 0 5%}
+.cover img{object-fit:cover}
+.cover:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 65%,#0b031460);box-shadow:inset 0 0 40px #0b031450;pointer-events:none}
+.action{display:flex;align-items:center;gap:16px;z-index:1;position:relative;padding:14px 24px;border-radius:42px;background:var(--mint);color:#1c1123;box-shadow:0 4px 0 #000c,0 0 0 2px #170922;font:bold 18px var(--song);transition:transform .18s}
+.action:before{content:"";border:8px solid transparent;border-left:13px solid var(--ink);border-right:0}
+.cover:hover .action{transform:translateY(-3px)}.action b{font:14px var(--mono);border-left:1px solid #2620227a;padding-left:14px}.cover[hidden],[hidden]{display:none!important}
+.unit{justify-content:space-between;gap:10px;padding:18px 0 8px}
+#tag{font:14px var(--mono),var(--song);color:var(--mint);letter-spacing:.1em}
+.navmain{gap:16px}#back,#next{width:37px;height:33px;border:1px solid #ffedc95e;border-radius:18px;font:20px var(--song)}
+#back:hover,#next:hover{border-color:var(--mint);color:var(--mint)}
+#continuous{display:flex;gap:8px;align-items:center;color:var(--dim);font-size:14px}#continuous i{display:block;border:1px solid currentColor;width:29px;height:16px;border-radius:12px;position:relative}
+#continuous i:after{content:"";width:10px;height:10px;position:absolute;left:2px;top:2px;background:currentColor;border-radius:100%}#continuous[aria-pressed=true]{color:var(--mint)}#continuous[aria-pressed=true] i:after{left:15px}
+h2{font:clamp(27px,2.45vw,38px)/1.25 var(--song);letter-spacing:.043em;margin:1px 0 9px}
+#hook{color:#eededf;line-height:1.8;font:18px/1.7 KaiTi,STKaiti,var(--song)}
+details{margin-top:20px;border-top:1px solid #f5d48455}
+summary{list-style:none;padding:16px 0;cursor:pointer;display:flex;align-items:center;gap:13px;color:#f7dcac;font:16px var(--song)}summary::-webkit-details-marker{display:none}
+summary:after{content:'＋';margin-left:auto;font:20px var(--song)}details[open] summary:after{content:'−'}summary small{color:#d7c7ce;font-size:14px}
+#note{padding:4px 5px 24px 0;max-width:48em}
+#note p{margin-bottom:15px;color:#f1e5e1;font:17px/1.95 var(--song)}#note .ask{color:var(--mint)}#sources{display:flex;flex-wrap:wrap;gap:12px 18px;font-size:13px;color:#e6c9a0;line-height:1.75}
+aside{position:sticky;top:18px;background:linear-gradient(101deg,#f5e7c7,#fdf4dd 70%,#f4e1b5);color:var(--ink);box-shadow:4px 6px #b9334b,8px 12px 24px #0b031999;border-radius:4px;padding:23px 21px 12px;display:flex;flex-direction:column;height:max(540px,min(83vh,68vw,963px));overflow:hidden;color-scheme:light}
+.liner{justify-content:space-between;padding-bottom:15px;border-bottom:3px double #241724}
+h3{font:28px/1 var(--song);letter-spacing:.08em}
+.seal{font:bold 13px KaiTi,var(--song);color:var(--red);border:1.5px solid;padding:4px 7px;transform:rotate(-5deg);box-shadow:inset 0 0 0 2px var(--paper),inset 0 0 0 3px #ad3736;border-radius:4px}
+nav{padding:12px 0;display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid #5e4b4f69;gap:4px}
+nav button{font:bold 14px var(--song);height:33px;display:flex;gap:6px;justify-content:center;align-items:center;border-radius:3px}
+nav button:hover{background:#8d53381a}
+nav button[aria-pressed=true]{background:#26142b;color:#fff4d7}
+nav b{font:13px var(--mono);opacity:.8}
+#queue{flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8b6861 transparent}
+#queue::-webkit-scrollbar{width:5px}#queue::-webkit-scrollbar-thumb{background:#9b7e68;border-radius:3px}
+.entry{width:100%;text-align:left;display:grid;grid-template-columns:clamp(76px,7.45vw,112px) 1fr;gap:15px;align-items:center;padding:13px 8px;border-bottom:1px dashed #63435370;position:relative}
+.entry img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;outline:1px solid #25132d;box-shadow:2px 2px #321e2840}
+.entry:hover{background:#b74a3615}.entry[aria-current=true]{background:#efd398;box-shadow:inset 4px 0 var(--red)}
+.entry[aria-current=true] .eName,.entry[aria-current=true] .episode{color:#9a1927}
+.entry[aria-current=true] .episode:before{content:'▶';font:10px sans-serif;margin-right:5px}
+.entry .meta{display:flex;justify-content:space-between;font:12px var(--mono),var(--song);letter-spacing:.03em;color:#604450;line-height:1.4}
+.eName{display:block;font:bold clamp(16px,1.3vw,21px)/1.35 var(--song);margin:5px 0 4px;text-wrap:pretty}
+.person{display:block;font-size:12px;color:#624e50}
+.tail{padding:11px 1px 2px;display:flex;gap:12px;justify-content:space-between;font:13px var(--song);align-items:center;border-top:1px solid #362033}.tail a{font-size:13px}footer{margin-top:24px;justify-content:space-between;gap:16px;padding-top:17px;border-top:1px solid #ffdb8944;color:#c6b7cb;font:14px var(--song);flex-wrap:wrap}
+footer a{font:14px var(--song);color:var(--cream)}footer span:last-child{display:flex;gap:22px}
+@media(min-width:1061px) and (max-height:850px){.wrap{width:min(93vw,1230px)}main{grid-template-columns:minmax(0,1.67fr) minmax(352px,1fr)}header{min-height:76px;margin-bottom:18px}aside{top:12px;height:calc(100vh - 113px)}}
+@media(max-width:1060px){.wrap{width:94vw}main{gap:20px;grid-template-columns:minmax(0,1.54fr) minmax(332px,1fr)}aside{padding:18px 12px 10px}.entry{padding:12px 9px;gap:12px}h1{font-size:35px}.tune .cut,.tune .mono{display:none}}
+@media(max-width:800px){.wrap{width:min(92vw,620px)}header{min-height:78px;margin-bottom:15px}main{display:block}.tune a:first-of-type,.season{display:none}aside{position:relative;top:0;margin:18px 3px 12px 0;height:auto;padding:20px 16px 14px}#queue{overflow:visible}.entry{grid-template-columns:26% 1fr;padding:14px 10px;gap:17px}.eName{font-size:19px}.person,.entry .meta{font-size:13px}.frame{padding:5px}#hook{font-size:17px}summary{gap:10px}summary small{font-size:12px}summary,footer{line-height:1.5}.action{padding:11px 18px;gap:12px;font-size:16px}.action b{font-size:13px;padding-left:12px}h1{font-size:33px}.bug{width:43px}.navmain{gap:11px}.tune{letter-spacing:.04em}#tag{font-size:13px;letter-spacing:.02em}.unit{padding-top:14px}.liner h3{font-size:24px}#next,#back{width:30px;height:28px}#continuous{font-size:13px}.logo{gap:9px}nav{position:static}}
+@media(max-width:420px){.entry{gap:13px}.eName{font-size:17px}.person,.entry .meta{font-size:12px}h1{font-size:29px}.action{padding:10px 16px;font-size:15px}header{min-height:68px}#tag{max-width:50%}.navmain{gap:8px}summary{font-size:14px}nav button{gap:3px;font-size:13px}.tune a{font-size:13px}h2{font-size:26px}footer{font-size:12px}.tail{gap:5px;font-size:12px}.tail a{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+:root{--dial:#ef704b;--panel:#261933}
+#snow{position:absolute;width:100%;height:100%;top:0;left:0;pointer-events:none;mix-blend-mode:screen;opacity:.033;z-index:3;transition:opacity .17s ease-out}
+#snow.jump{opacity:.26;transition:none}
+#snow.running:not(.jump){opacity:0}
+.rail{position:relative;margin:14px 1px 0;padding:17px 21px 18px;border:1px solid #af86807c;border-radius:10px;background:linear-gradient(164deg,#34243c,#20162e 57%,#20142b);box-shadow:inset 0 1px 0 #fff5ba1a,0 8px 17px #0b031546}
+.radio,.frequency,.sourceRow,.tuner,.preset,.setting,.tunerTop,.onlabel{display:flex;align-items:center}
+.tunerTop,.radio,.sourceRow,.tuner{justify-content:space-between}
+.onlabel{gap:8px;font:17px var(--song);color:#ffe1a3;letter-spacing:.12em}
+.bulb{width:8px;height:8px;display:inline-block;background:#ff635d;border-radius:50%;box-shadow:0 0 10px #fe614e}
+.shortcap{font:14px var(--mono);letter-spacing:.12em;color:#d1bfc8}
+.frequency{background:#130f20;box-shadow:inset 0 2px 6px #040309cf;border-radius:5px;position:relative;height:19px;margin:13px 0 16px;border:1px solid #96887755;overflow:hidden}
+.frequency:before{content:'';position:absolute;top:2px;bottom:6px;left:10px;right:10px;background:repeating-linear-gradient(to right,#d2b1809c 0 1px,transparent 1px 2.5%)}
+.frequency:after{content:'';position:absolute;height:6px;left:10px;right:10px;bottom:2px;background:repeating-linear-gradient(to right,#f5d59aa9 0 1px,transparent 1px 12.5%)}
+#needle{position:absolute;top:0;bottom:0;width:3px;left:50%;background:#ff7a52;box-shadow:0 0 9px #ff442c;transition:left .21s ease-in-out;z-index:1}
+.setting{padding:3px;background:#0d0916;border-radius:7px;box-shadow:0 1px 1px #fff2cf2b;gap:3px}
+.setting button{font-size:15px;line-height:1.1;background:linear-gradient(#392941,#291d34);color:#f4dfc6;border-radius:4px;min-height:38px;border:1px solid #6d536252;padding:0 clamp(12px,1.46vw,28px)}
+.setting button[aria-pressed='true']{color:#261331;background:linear-gradient(#f3ffae,#c3ef70);box-shadow:0 0 8px #e6fc8e25;font-weight:bold}
+#cast button[aria-pressed='true']{background:linear-gradient(#ffe9bb,#e8bc86);box-shadow:none}
+.tunerTop #replay{display:inline-flex;align-items:center;gap:6px;line-height:1;color:#efd69e;font-weight:400}
+#replay svg{width:16px;height:16px}
+#replay:hover{color:var(--mint)}
+#plain{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:16px}
+#plain #tag{display:inline-block;margin-bottom:6px;font-size:14px}
+#plain h2{font-size:clamp(21px,2vw,30px)}
+.tune [aria-pressed='true']{color:var(--mint)}.tune button{font:16px var(--song);text-decoration:none}
+.tune button:hover{color:var(--mint)}
+.tune .divider{display:block;width:1px;height:16px;background:#ffebbd44}
+#tuneup{display:inline-flex;align-items:center;gap:8px}
+#tuneup svg{width:21px}
+#list{min-height:550px;height:min(84vh,67vw,895px)}
+#queue .entry{grid-template-columns:clamp(80px,6.4vw,96px) 1fr;gap:16px;padding:13px 11px}
+#queue .eName{font-size:clamp(16px,1.25vw,20px);font-weight:normal;letter-spacing:.02em;margin:6px 0 1px}
+#queue .meta{font-size:13px;letter-spacing:.07em}
+#queue .entry[aria-current=true] .eName{font-weight:bold}
+footer{margin-top:14px}
+#tunerTitle{font-family:var(--song);font-size:18px}
+#replay{font-size:14px}
+#fault{color:#ffdfaa;font-size:14px;line-height:2;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px}
+#fault[hidden]{display:none}
+#fault a,#fault button{font:inherit;color:var(--mint);text-decoration:underline;text-underline-offset:4px}
+@media(min-width:1061px) and (max-height:850px){.wrap{width:min(92vw,calc(205vh - 365px),1260px)}main{grid-template-columns:minmax(0,1.65fr) minmax(358px,1fr)}#list{height:calc(100vh - 112px)}.rail{padding:11px 15px 13px;margin-top:12px}.frequency{margin:9px 0 10px;height:16px}header{min-height:68px;margin-bottom:16px}.setting button{min-height:34px}}
+@media(max-width:1060px){.setting button{padding-inline:13px;font-size:14px}#list{height:min(80vh,68vw)}.rail{padding:14px}#plain .navmain{gap:9px}}
+@media(max-width:800px){#list{height:auto;min-height:0}.rail{margin-top:11px;padding:14px 13px}.frequency{margin:10px 0 12px;height:15px}.tune{gap:12px}.tune .cut{display:none}#queue .entry{grid-template-columns:26% 1fr}.setting button{height:35px;min-height:35px;padding-inline:14px}#tunerTitle{font-size:16px}.setting{gap:2px}.shortcap{font-size:12px}#replay{font-size:13px}.onlabel{font-size:15px}.brand{gap:4px}#plain{padding:12px 0 0}#plain h2{font-size:21px}footer span:last-child{gap:16px}header{gap:10px}.tune button{font-size:15px}#list .seal{line-height:1.27}}
+@media(max-width:550px){.tune .divider+button{display:none}.tune .divider{display:none}.tune a:nth-of-type(1){display:block}.tune button{font-size:14px}#tuneup{gap:5px}#tuneup svg{width:17px}#queue .entry{gap:12px}.setting button{flex:1;padding-inline:7px;height:34px;min-height:34px;white-space:nowrap;font-size:14px}.tuner{gap:11px}.setting{flex:3}#cast{flex:2}.shortcap{display:none}#plain #tag{font-size:12px}.navmain{gap:9px}.onlabel{letter-spacing:.05em}#queue .meta{letter-spacing:.03em}.rail{padding:12px 11px 13px}.navmain{flex-shrink:0}#plain h2{font-size:20px}.tune{gap:10px}.entry .eName{margin:5px 0}}
+@media(max-width:359px){#tuneup svg{display:none}.bug{width:32px}.tune a:nth-of-type(1){font-size:12px}.tune{gap:6px}h1{font-size:25px}.rail{padding:10px 9px}#tunerTitle{font-size:15px}.setting button{padding-inline:6px}.tuner{gap:6px}#plain h2{font-size:18px}.navmain{gap:4px}.onlabel{letter-spacing:0}}
+@media(prefers-reduced-motion:reduce){#snow{display:none}}
+#deck{display:flex;align-items:center;gap:10px;color:var(--cream);padding:5px 2px 0}
+#deck button{display:grid;place-items:center;border-radius:50%;width:32px;height:32px;flex-shrink:0}
+#deck button:hover{color:var(--mint)}
+#deck svg{width:19px;height:19px;fill:currentColor}
+#deck time{font:13px var(--mono);font-variant-numeric:tabular-nums;color:#f8dfb8}
+#deck #limit{color:#dbc8c0}
+#deck input{--level:0%;height:26px;margin:0;cursor:pointer;min-width:0;appearance:none;background:linear-gradient(to right,var(--fill,#ebb475) var(--level),#b0a1bc4f var(--level)) center/100% 3px no-repeat}
+#deck input::-webkit-slider-thumb{appearance:none;background:var(--fill,#efbc7a);width:10px;height:10px;border-radius:50%;box-shadow:0 0 4px #1c0e25}
+#deck input::-moz-range-thumb{width:10px;height:10px;border-radius:50%;background:var(--fill,#efbc7a);border:none}
+#seek{flex:1;width:0}
+#gain{width:56px;--fill:#d5c4b8}
+#film:not(:fullscreen){cursor:pointer}
+@media(max-width:1059px){#gain{display:none}#deck{gap:6px}}
+@media (max-width:520px){#deck{gap:6px;padding-inline:0}#deck time{font-size:12px}#deck button{height:32px;width:28px}}
+@media (min-width:801px) and (max-width:1060px) and (max-height:760px){
+  header{min-height:62px;margin-bottom:16px}.rail{padding:11px 13px 12px;margin-top:10px}.frequency{height:14px;margin:8px 0 10px}main{gap:24px;grid-template-columns:minmax(0,1.52fr) minmax(338px,1fr)}
+}
+
+#plain #tag{max-width:none;white-space:nowrap}
+
+#speechRail{height:28px;position:relative;min-width:0;display:flex;align-items:center;flex:1}
+#cueTicks{position:absolute;inset:0 5px;pointer-events:none}
+#cueTicks i{position:absolute;top:5px;height:3px;min-width:3px;background:#d3f68a;border-radius:3px;opacity:.83}
+#cueTicks i.talking{opacity:1;box-shadow:0 0 6px #dfed9c}
+#deck #jump{color:#d6f786;position:relative}
+#deck #jump svg{height:20px;width:20px}
+#deck #jump:hover{color:#f9ffca;background:#b9f38113}
+#seek{min-width:0;width:100%;flex:1}
+@media(max-width:480px){#deck{gap:5px}#cueTicks i{min-width:2.5px}}
+@media(max-width:360px){#deck #limit{display:none}}
+
+#tracks{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid #d0a67760;background:#130e20aa;box-shadow:inset 0 1px 5px #0a0315;border-radius:9px}
+#tracks button{box-sizing:border-box;display:inline-flex;justify-content:center;align-items:center;gap:6px;padding:0 12px;min-height:30px;border-radius:6px;color:#cab8b7;white-space:nowrap;font:15px var(--song);letter-spacing:.05em}
+#tracks button[aria-pressed="true"]{background:linear-gradient(180deg,#60404d,#47303e);box-shadow:0 1px 0 #f1cf9b3f inset,0 1px 2px #090511;color:#ffe3aa}
+#tracks #handset[aria-pressed="true"]{color:#d8ff87}
+#handset svg{width:17px;height:17px}
+#handset.lit svg{filter:drop-shadow(0 0 4px #dcffa677);color:#f2ffbd}
+#tracks button:hover{color:#fff1d2}
+#season{color:#f4dab8}
+@media(max-width:800px){#season,.tune .divider{display:none}#tracks button{padding:0 8px;font-size:14px}#handset svg{width:15px;height:15px}.tune{gap:10px}}
+@media(max-width:455px){.tune a[href="#list"]{display:none!important}#tracks button{padding:0 9px;font-size:14px;min-height:31px}#tracks{flex-shrink:0}}
+@media(max-width:354px){#tracks button{padding:0 7px;font-size:13px;min-height:29px}#handset svg{display:none}#tracks{padding:2px}h1{font-size:24px}}
+[hidden]{display:none!important}
+button,a,input{touch-action:manipulation}
+#share{min-width:4.5em;text-align:center}
+html:lang(en) h1{letter-spacing:-.04em;font-family:Georgia,serif}
+html:lang(en) .entry .eName{line-height:1.15}
+html:lang(en) #tracks button{letter-spacing:0;font-family:Georgia,serif}
+@media(max-width:520px){
+ html:lang(en) h1{font-size:clamp(17px,5.8vw,25px)}
+ html:lang(en) .tune .cut,html:lang(en) #handset svg{display:none}
+ html:lang(en) #tracks button{font-size:13px;padding-inline:6px}
+ html:lang(en) #tabs button{font-size:12px;padding-inline:3px}
+ html:lang(en) .logo svg{width:26px}
+ html:lang(en) .brand,html:lang(en) .logo{gap:5px}
+ html:lang(en) .navmain{gap:6px}
+ html:lang(en) #continuous{font-size:11px}
+}
+</style></head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<div class="wrap">
+<header>
+<div class="brand"><a class="logo" href="#" title="回到开播画面"><svg viewBox="-42 -28 84 56" class="bug" aria-hidden="true"><g fill="currentColor"><path id="wing" d="M0 3C-1-15 32-33 38-25C44-16 30-1 18 2C37 4 27 28 13 24Q4 23 0 3M0-4Q3-15 11-19Q3-11 1-3"/><use href="#wing" transform="scale(-1 1)"/></g><path fill="#210b29" d="M0-11Q1 0 11 0Q1 0 0 11Q-1 0-11 0Q-1 0 0-11"/></svg><h1>蝴蝶电视台</h1></a><span class="season">第一季</span></div>
+
+<div class="tune"><span class="cut"></span>
+<span id="tracks" role="group" aria-label="声轨">
+<button id="handset" title="听筒版 · 女声配音" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M6.26 2.68c.73-.39 1.62-.08 2 .67l2.03 4.17c.32.67.17 1.46-.39 1.97l-1.7 1.54a15.3 15.3 0 0 0 4.92 4.88l1.52-1.75c.46-.56 1.26-.73 1.92-.43l4.21 1.99c.79.38 1.11 1.27.74 2.05l-1.3 2.75c-.46.9-1.37 1.41-2.43 1.28A19.14 19.14 0 0 1 2.2 6.53c-.2-1.12.31-2.09 1.31-2.58Z"/></svg>听筒</button><button id="original" aria-pressed="false" title="原声版 · 无配音">原声</button></span><i class="divider"></i><button id="season">全季</button><a href="#list">节目单 ↓</a></div>
+</header><main><section aria-label="放映厅">
+<div class="frame" id="player"><div class="screen">
+<video id="film" controls playsinline preload="none" aria-label="本期影片"></video>
+<button class="cover" id="cover"><img src="/portfolio/editions/butterfly-tv/art/station.jpg" id="picture" alt="蝴蝶电视台"><span class="action"><span id="watch">从头放映</span><b id="length">29:18</b></span></button>
+<canvas id="snow" width="312" height="234" aria-hidden="true"></canvas>
+</div>
+<div id="deck" hidden role="group" aria-label="播放控制">
+ <button id="flip" title="播放" aria-label="播放"><svg viewBox="0 0 24 24"><path id="state" d="M6 3v18l14-9z"/></svg></button>
+ <button id="jump" title="听下一句" aria-label="听下一句"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M2.5 10v4M6 6v12M9.5 3v18M13 8v8"/><path fill="currentColor" d="M16.5 7.5 23 12l-6.5 4.5z"/></svg></button><time id="clock">00:00</time>
+ <div id="speechRail"><div id="cueTicks" aria-hidden="true"></div><input type="range" id="seek" min="0" max="30" step="0.05" value="0" aria-label="播放位置"></div>
+ <time id="limit">00:30</time>
+ <button id="hush" title="静音" aria-label="静音"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z"/><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7" id="wave"/></svg></button>
+ <input type="range" id="gain" min="0" max="1" step=".02" value="1" aria-label="音量">
+ <button id="expand" title="全屏" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M3 10V4h6M15 4h6v6M3 14v6h6M15 20h6v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</div>
+</div>
+<div id="plain"><div aria-live="polite"><span id="tag"></span><h2 id="name"></h2></div>
+<div class="navmain"><button id="continuous" aria-pressed="true"><i aria-hidden="true"></i>连播</button><button id="back" aria-label="上一部" title="上一部">←</button><button id="next" aria-label="下一部" title="下一部">→</button></div></div>
+<div id="fault" role="alert" hidden>
+<span id="faultMessage">暂时没能载入这集。</span>
+<button type="button" id="retry">重新播放</button>
+<a id="direct" target="_blank" rel="noopener">单独打开本集 ↗</a>
+</div>
+</section>
+<aside id="list"><div class="liner"><h3>今晚节目单</h3><span class="seal">深夜放映</span></div>
+<nav id="tabs" aria-label="节目分类"></nav>
+<div id="queue" aria-label="按放映顺序选择节目"></div>
+<div class="tail"><span id="total">共 21 部</span><span class="cut"></span><a id="file" href="#" download>保存本集 ↓</a></div>
+</aside></main>
+<footer><span id="night">凌晨两点开播　·　困了随时关机。</span><span><a id="share" href="/tv" target="_blank" rel="noopener">分享本集</a><a id="poster" href="/portfolio/editions/butterfly-tv/art/poster.jpg" target="_blank" rel="noopener">海报</a><a id="homeLink" href="/#index" target="_top">王心蕊 ↗</a></span></footer></div>
+<script>
+const rows=[{"id": "01", "group": 1, "label": "正篇 01", "d": 126, "meta": ["大睡理论"]}, {"id": "02", "group": 1, "label": "正篇 02", "d": 96, "meta": ["时间失踪案"]}, {"id": "16", "group": 3, "label": "台间短片 01", "d": 48, "meta": ["当世界变成素材库"]}, {"id": "03", "group": 1, "label": "正篇 03", "d": 96, "meta": ["大忘理论"]}, {"id": "04", "group": 1, "label": "正篇 04", "d": 96, "meta": ["猜你喜欢"]}, {"id": "13", "group": 2, "label": "特别篇 01", "d": 96, "meta": ["一台想要更多的机器"]}, {"id": "05", "group": 1, "label": "正篇 05", "d": 96, "meta": ["女娲补班"]}, {"id": "18", "group": 3, "label": "台间短片 03", "d": 48, "meta": ["恭喜你，终于正常了"]}, {"id": "06", "group": 1, "label": "正篇 06", "d": 96, "meta": ["我的胃不同意"]}, {"id": "14", "group": 2, "label": "特别篇 02", "d": 96, "meta": ["欲望的欲望"]}, {"id": "07", "group": 1, "label": "正篇 07", "d": 96, "meta": ["两个人工智能相爱了"]}, {"id": "17", "group": 3, "label": "台间短片 02", "d": 48, "meta": ["我的人生由算法代选"]}, {"id": "08", "group": 1, "label": "正篇 08", "d": 96, "meta": ["请证明你是人类"]}, {"id": "15", "group": 2, "label": "特别篇 03", "d": 96, "meta": ["子非鱼，安知鱼的用户画像？"]}, {"id": "09", "group": 1, "label": "正篇 09", "d": 96, "meta": ["大闲理论"]}, {"id": "20", "group": 3, "label": "台间短片 05", "d": 48, "meta": ["欲望制造厂"]}, {"id": "10", "group": 1, "label": "正篇 10", "d": 96, "meta": ["精卫今天还要打卡吗"]}, {"id": "19", "group": 3, "label": "台间短片 04", "d": 48, "meta": ["做一只蝴蝶是什么感觉？"]}, {"id": "11", "group": 1, "label": "正篇 11", "d": 96, "meta": ["外婆的高清修复"]}, {"id": "21", "group": 3, "label": "台间短片 06", "d": 48, "meta": ["今天谁来替我内疚？"]}, {"id": "12", "group": 1, "label": "正篇 12", "d": 96, "meta": ["收视率为零"]}], $=s=>document.getElementById(s), video=$('film'),queue=$('queue'),tabs=$('tabs')
+const time=n=>[Math.floor(n/60),n%60].map(x=>String(x).padStart(2,'0')).join(':')
+const art=r=>'/portfolio/editions/butterfly-tv/art/'+r.id+'.jpg'
+const speech={"01":[[6.45,8.3161],[52.39,55.4264]],"02":[[20.8496,22.8885],[89.84,91.7044]],"16":[[25.8419,29.8857]],"03":[[3.6947,7.1069]],"04":[[29.72,31.3901],[81.64,83.3257]],"13":[[8.79,10.7462],[75.46,79.5724]],"05":[[16.44,18.8472],[69.71,72.5247],[77.906,80.0027]],"18":[[11.7467,13.9283],[36.87,39.3651]],"06":[[11.86,12.6319],[80.69,83.5346]],"14":[[67.0,68.7802],[90.43,92.0296]],"07":[[8.29,9.8023],[57.77,60.602],[88.95,90.7255]],"17":[[16.42,19.002],[41.58,43.8915]],"08":[[4.72,7.2956],[67.8667,70.8162],[83.96,86.2547]],"15":[[60.6241,64.4651],[88.71,90.9331]],"09":[[60.2325,63.4115],[68.6757,70.3575]],"20":[[29.8504,33.1134],[41.8916,44.705]],"10":[[21.3879,24.0574],[79.21,80.2668],[83.42,86.0421]],"19":[[39.3478,44.467]],"11":[[17.48,19.7899],[42.5084,44.6884],[59.24,61.1947]],"21":[[16.6125,20.5253],[33.65,35.5891]],"12":[[3.83,7.1083],[8.0573,11.433],[58.72,61.3081],[77.2724,80.7486]]}
+let phone=true,category=0,auto=true,serial=0,started=false,after=false,main=rows[0],playlist=rows.slice(),tuneTimer,moveAt=0
+const voiced=()=>phone
+const episodeSrc=r=>'/portfolio/editions/butterfly-tv/'+(phone?'phone/':'original/')+r.id+'.mp4'
+const request=new URLSearchParams(location.search)
+const en=request.get('lang')==='en'
+const label=(zh,english)=>en?english:zh
+const shows=["The Big Sleep","The Missing Minute","The Art of Forgetting","For You","Nüwa Works Overtime","My Stomach Objects","Two AIs Fall in Love","Prove You're Human","The Art of Idleness","Does Jingwei Still Have to Clock In?","Grandma, Remastered","Zero Viewers","A Machine That Wants More","Wanting to Want","How Do You Know a Fish’s Profile?","A World of Assets","Autopilot","Congratulations, You're Normal","What Is It Like to Be a Butterfly?","The Desire Factory","Who Will Feel Guilty for Me?"]
+if(en){
+ document.documentElement.lang='en'
+ document.title="Butterfly TV · Season One | Olivia Wong"
+ for(const r of rows){
+  r.meta[0]=shows[Number(r.id)-1]
+  r.label=['','Episode','Special','Interlude'][r.group]+' '+r.label.slice(-2)
+ }
+}
+function episodeLink(){
+ const u=new URL('/tv',location.origin)
+ u.searchParams.set('ep',main.id)
+ if(!phone)u.searchParams.set('track','original')
+ if(en)u.searchParams.set('lang','en')
+ return u.href
+}
+let shareTimer
+const shareText=label('分享本集','Share episode')
+$('share').onclick=async e=>{
+ if(!navigator.clipboard||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
+ e.preventDefault()
+ const url=episodeLink()
+ try{
+  await navigator.clipboard.writeText(url)
+  if(url!==episodeLink())return
+  $('share').textContent=label('链接已复制','Link copied')
+  clearTimeout(shareTimer)
+  shareTimer=setTimeout(()=>{$('share').textContent=shareText},2000)
+ }catch{
+  window.prompt(label('复制本集链接','Copy episode link'),url)
+ }
+}
+if(window!==window.top)$('homeLink').hidden=true
+const pixels=$('snow'), ctx=pixels.getContext('2d',{alpha:false}), dat=ctx.createImageData(pixels.width,pixels.height)
+let last=0
+function snow(t=0){
+ if(t-last<69&&t>0)return
+ last=t
+ for(let i=0;i<dat.data.length;i+=4){
+  const n=Math.random()**2*232
+  dat.data[i]=n;dat.data[i+1]=n;dat.data[i+2]=n+13;dat.data[i+3]=255
+ }
+ ctx.putImageData(dat,0,0)
+}
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches
+function flicker(){
+ if(still)return
+ clearInterval(tuneTimer);pixels.classList.add('jump');snow()
+ let a=0;tuneTimer=setInterval(()=>{snow();if(++a>4){clearInterval(tuneTimer);pixels.classList.remove('jump')}},35)
+}
+function refreshCues(){
+ const area=$('cueTicks')
+ area.replaceChildren()
+ $('jump').hidden=!phone
+ const third=queue.querySelector('[data-key="03"] .episode')
+ if(third)third.textContent=rows.find(x=>x.id==='03').label+(phone?'':label(' · 无声',' · Silent'))
+ if(!phone)return
+ for(const [start,end] of speech[main.id]){
+  const tick=document.createElement('i')
+  tick.style.left=(100*start/main.d)+'%'
+  tick.style.width=(100*(end-start)/main.d)+'%'
+  area.append(tick)
+ }
+}
+function nextCue(){
+ const cues=speech[main.id],now=video.currentTime||0
+ const entry=cues.find(pair=>pair[0]>now+.88)||cues[0]
+ return Math.max(0,entry[0]-.74)
+}
+$('jump').onclick=()=>{
+ if(!phone)return
+ const t=nextCue()
+ video.currentTime=t
+ if(video.muted)video.muted=false
+ if(!video.volume)video.volume=.65
+ go()
+}
+function trace(){
+ const t=video.currentTime||0
+ let lit=false
+ if(phone){
+  const list=speech[main.id]
+  for(let k=0;k<list.length;k++){
+   const [a,b]=list[k]
+   const now=t>=a&&t<=b
+   const tick=$('cueTicks').children[k]
+   if(tick)tick.classList.toggle('talking',now)
+   lit=lit||now
+  }
+  const more=label('听下一句 · ','Next line · ')+time(Math.floor(nextCue()+.74))
+  $('jump').title=more
+  $('jump').setAttribute('aria-label',more)
+ }
+ $('handset').classList.toggle('lit',phone&&!video.paused&&!video.muted&&video.volume>0&&lit)
+}
+function positions(){
+ refreshCues()
+ $('handset').setAttribute('aria-pressed',String(phone))
+ $('original').setAttribute('aria-pressed',String(!phone))
+ $('share').href=episodeLink()
+ $('share').textContent=shareText
+ $('direct').href=episodeSrc(main)
+ trace()
+}
+function mark(){
+ for(const item of queue.children)item.setAttribute('aria-current',String(item.dataset.key===main.id))
+ const sel=queue.querySelector('[aria-current=true]')
+ if(sel&&queue.scrollHeight>queue.clientHeight+3){
+  const b=sel.getBoundingClientRect(),q=queue.getBoundingClientRect()
+  if(b.top<q.top||b.bottom>q.bottom)queue.scrollTop+=b.top-q.top-6
+ }
+ let j=playlist.indexOf(main)
+ $('back').disabled=j<=0;$('next').disabled=j===playlist.length-1
+}
+function go(){
+ video.preload='auto'
+ let old=serial;started=true;after=false;$('cover').hidden=true;pixels.classList.add('running')
+ video.play().catch(e=>{if(old===serial&&e.name!=='AbortError'){$('cover').hidden=false;pixels.classList.remove('running');$('watch').textContent=label('点击播放','Play')}})
+}
+function mount(src,pic,watch,d,run=false,t=0,paused=false){
+ serial++;video.pause();after=false;started=false;moveAt=t
+ $('fault').hidden=true
+ $('picture').src=pic;$('picture').alt=main.meta[0]
+ $('watch').textContent=watch;$('length').textContent=time(d)
+ $('cover').hidden=run||paused;pixels.classList.toggle('running',run||paused)
+ let save=$('file')
+ save.href=src
+ save.download=main.id+'-'+main.meta[0]+(voiced(main)?'-听筒版':'')+'.mp4'
+ video.setAttribute('aria-label',main.meta[0]+(voiced(main)?label(' · 听筒版',' · Receiver'):''))
+ video.poster=pic;video.preload=(run||paused)?'auto':'none';video.src=src
+ if(t || run || paused)video.currentTime=t
+ if(paused)started=true
+ positions();mark()
+ if(run)go()
+}
+video.addEventListener('loadedmetadata',()=>{
+ if(moveAt>0&&Math.abs(video.currentTime-moveAt)>.19)video.currentTime=moveAt
+ moveAt=0
+})
+function resumePosition(){
+ return Math.min(main.d-.1,Math.max(0,video.currentTime||0,moveAt||0))
+}
+function mediaError(){
+ if(!video.error)return
+ $('faultMessage').textContent=label('暂时没能载入《'+main.meta[0]+'》。','Unable to play '+main.meta[0]+'.')
+  $('fault').hidden=false
+}
+function recover(){
+ const t=resumePosition()
+ mount(episodeSrc(main),art(main),label('播放本集','Play episode'),main.d,true,t,false)
+}
+$('retry').onclick=recover
+video.addEventListener('error',mediaError)
+video.addEventListener('canplay',()=>{$('fault').hidden=true})
+function selectTrack(next){
+ if(next===phone)return
+ const previous=episodeSrc(main)
+ phone=next;positions()
+ if(previous===episodeSrc(main))return
+ const current=started&&!after
+ const playing=current&&!video.paused
+ const hold=current?Math.min(main.d-.055,Math.max(video.currentTime,moveAt)):0
+ const isOpening=!current&&$('picture').getAttribute('src')==='/portfolio/editions/butterfly-tv/art/station.jpg'
+ const wasAfter=after
+ const title=$('watch').textContent
+ const total=$('length').textContent==='29:18'
+ flicker()
+ mount(episodeSrc(main),isOpening?'/portfolio/editions/butterfly-tv/art/station.jpg':art(main),title,total?1758:main.d,playing,hold,current&&!playing)
+ after=wasAfter
+}
+$('handset').onclick=()=>selectTrack(true)
+$('original').onclick=()=>selectTrack(false)
+function view(r,run=false,first=false){
+ main=r
+ $('name').textContent=r.meta[0];$('tag').textContent=r.label
+ const all=first&&auto&&!category
+ mount(episodeSrc(r),first?'/portfolio/editions/butterfly-tv/art/station.jpg':art(r),all?label('从头放映','Play season'):label('播放本集','Play episode'),all?1758:r.d,run)
+}
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape' && window!==window.top && !document.fullscreenElement) {
+  window.parent.postMessage({type:'butterfly-tv-close'}, location.origin)
+ }
+})
+function move(n){let j=playlist.indexOf(main),r=playlist[j+n];if(r){flicker();view(r,true)}}
+function scrollPlayer(){if(window.innerWidth<=800||$('player').getBoundingClientRect().top<0)$('player').scrollIntoView({block:'start'})}
+function build(k){
+ let rowsShown=rows.filter(r=>!k||r.group===k)
+ category=k;tabs.replaceChildren();queue.replaceChildren()
+ ;(en?['All','Main','Specials','Shorts']:['全季','正篇','特别篇','台间']).forEach((label,num)=>{
+  const b=document.createElement('button')
+  b.innerHTML=label+'<b>'+rows.filter(r=>!num||r.group===num).length+'</b>'
+  b.setAttribute('aria-pressed',String(k===num))
+  b.onclick=()=>{build(num);tabs.children[num].focus({preventScroll:true})};tabs.append(b)
+ })
+ for(let r of rowsShown){
+  const el=document.createElement('button');el.className='entry';el.dataset.key=r.id
+  el.innerHTML='<img loading="lazy" decoding="async" alt="" src="'+art(r)+'"><span><span class="meta"><span class="episode">'+r.label+(r.id==='03'&&!phone?label(' · 无声',' · Silent'):'')+'</span><span>'+time(r.d)+'</span></span><span class="eName">'+r.meta[0]+'</span></span>'
+  el.onclick=()=>{playlist=rowsShown;flicker();view(r,true);scrollPlayer()}
+  queue.append(el)
+ }
+ $('total').textContent=rowsShown.length+label(' 部 / ',' films / ')+time(rowsShown.reduce((s,x)=>s+x.d,0));queue.scrollTop=0;mark()
+}
+$('cover').onclick=()=>{if(video.error){recover();return}if(after)video.currentTime=0;go()}
+$('back').onclick=()=>move(-1);$('next').onclick=()=>move(1)
+$('continuous').onclick=()=>{
+ auto=!auto;$('continuous').setAttribute('aria-pressed',String(auto))
+ if(!started&&main.id==='01'){$('watch').textContent=auto?label('从头放映','Play season'):label('播放本集','Play episode');$('length').textContent=auto?'29:18':time(main.d)}
+}
+video.addEventListener('ended',()=>{
+ if(!video.ended)return
+ if(auto&&playlist.indexOf(main)<playlist.length-1)move(1)
+ else{
+  after=true;$('cover').hidden=false;pixels.classList.remove('running');$('picture').src=art(main);$('watch').textContent=label('再看一遍','Replay');$('length').textContent=time(main.d)
+ }
+})
+function home(){build(0);playlist=rows;view(rows[0],false,true);scrollPlayer()}
+$('season').onclick=home
+document.querySelector('.logo').onclick=e=>{e.preventDefault();home();window.scrollTo(0,0)}
+const deck=$('deck'), seek=$('seek'), gain=$('gain')
+function updateClock(){
+ trace()
+ const len=Number.isFinite(video.duration)?video.duration:main.d
+ const pos=video.currentTime||0
+ seek.max=len;seek.value=pos;seek.style.setProperty('--level',(100*pos/len)+'%')
+ $('clock').textContent=time(Math.floor(pos));$('limit').textContent=time(Math.round(len))
+ seek.setAttribute('aria-valuetext',$('clock').textContent+' / '+$('limit').textContent)
+}
+function transport(){
+ deck.hidden=!$('cover').hidden
+ const p=video.paused?label('播放','Play'):label('暂停','Pause')
+ $('flip').title=p;$('flip').setAttribute('aria-label',p)
+ $('state').setAttribute('d',video.paused?'M6 3v18l14-9z':'M5 4h5v16H5z M14 4h5v16h-5z')
+ updateClock()
+}
+function volume(){
+ trace()
+ const off=video.muted||!video.volume
+ $('wave').setAttribute('d',off?'M16 9l6 6m0-6-6 6':'M16 8q4 4 0 8M19 5q6 7 0 14')
+ $('hush').title=off?label('取消静音','Unmute'):label('静音','Mute');$('hush').setAttribute('aria-label',$('hush').title)
+ gain.value=off?0:video.volume;gain.style.setProperty('--level',100*gain.value+'%')
+}
+function flip(){if(video.error){recover();return}if(video.paused)go();else video.pause()}
+$('flip').onclick=flip
+video.onclick=()=>{if(!video.controls)flip()}
+$('hush').onclick=()=>{if(video.volume===0){video.volume=.65;video.muted=false}else video.muted=!video.muted;volume()}
+gain.oninput=()=>{video.volume=+gain.value;video.muted=false;volume()}
+seek.oninput=()=>{if(video.readyState){video.currentTime=+seek.value;updateClock()}}
+for(let e of ['timeupdate','durationchange','seeking','loadedmetadata'])video.addEventListener(e,updateClock)
+for(let e of ['play','pause','ended','canplay'])video.addEventListener(e,transport)
+video.addEventListener('volumechange',volume)
+new MutationObserver(transport).observe($('cover'),{attributes:true,attributeFilter:['hidden']})
+video.controls=false;transport();volume()
+$('expand').onclick=async()=>{
+ try{
+  if(video.requestFullscreen){video.controls=true;await video.requestFullscreen()}
+  else if(video.webkitEnterFullscreen)video.webkitEnterFullscreen()
+ }catch{video.controls=false}
+}
+if(!video.requestFullscreen&&!video.webkitEnterFullscreen)$('expand').hidden=true
+document.addEventListener('fullscreenchange',()=>{video.controls=document.fullscreenElement===video})
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('button,input,a')||video.controls)return
+ if(e.code==='Space'){e.preventDefault();flip()}
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+  if(deck.hidden||!video.readyState)return
+  e.preventDefault();video.currentTime=Math.max(0,Math.min(video.duration-.05,video.currentTime+(e.key==='ArrowLeft'?-3:3)))
+ }
+})
+function stars(){
+ const canvas=$('stars'),ctx=canvas.getContext('2d')
+ let w=canvas.width=window.innerWidth,h=canvas.height=window.innerHeight
+ let n=18839,random=()=>((n=Math.imul(n,16807)>>>0)/4294967296)
+ for(let i=0;i<w*h/3300;i++){
+  const x=random()*w,y=random()*h,t=random(),r=t>.973?3+t:1
+  ctx.fillStyle='rgba(255,238,202,'+(.09+random()*.68)+')'
+  ctx.fillRect(x-r,y,r*2,1);ctx.fillRect(x,y-r,1,r*2)
+ }
+}
+
+if(en){
+ const translate={'听筒':'Receiver','原声':'Original','蝴蝶电视台':'Butterfly TV','第一季':'Season 1','全季':'Season','节目单 ↓':'Guide ↓','今晚节目单':'Now showing','深夜放映':'Late show','连播':'Autoplay','保存本集 ↓':'Save ↓','海报':'Poster','王心蕊 ↗':'Olivia Wong ↗','单独打开本集 ↗':'Open episode ↗','重新播放':'Retry','凌晨两点开播　·　困了随时关机。':'In Mandarin · Chinese captions','音量':'Volume','回到开播画面':'Back to the cover','原声版 · 无配音':'Original soundtrack','听筒版 · 女声配音':'Telephone voice','声轨':'Soundtrack','全屏':'Fullscreen','上一部':'Previous','下一部':'Next','节目分类':'Sections','播放位置':'Playback position','播放控制':'Playback controls','按放映顺序选择节目':'Running order','放映厅':'Screening room'}
+ const it=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT)
+ for(let node;node=it.nextNode();){
+  const t=node.nodeValue.trim()
+  if(Object.hasOwn(translate,t))node.nodeValue=node.nodeValue.replace(t,translate[t])
+ }
+ document.querySelectorAll('[aria-label],[title]').forEach(el=>{
+  for(const attr of ['aria-label','title']){
+   const t=el.getAttribute(attr)
+   if(t&&translate[t])el.setAttribute(attr,translate[t])
+  }
+ })
+}
+const entry=rows.find(r=>r.id===request.get('ep'))
+phone=request.get('track')!=='original'
+window.addEventListener('resize',stars);stars();snow();build(0);view(entry||rows[0],false,!entry)
+if(!still)setInterval(()=>{if(!document.hidden&&!$('cover').hidden)snow(performance.now())},114)
+</script>
+</body></html>

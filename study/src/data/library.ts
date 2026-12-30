@@ -33,8 +33,8 @@ export interface ArchiveEntry {
   /** Stable order for the complete project index and Macintosh desktop. */
   portfolioOrder?: number;
   desktopIcon?: string;
-  /** Independent short films get a ticket on the desk and in the cinema. */
-  screening?: { seconds: number; artwork: string };
+  /** Films and series get a ticket on the desk and in the cinema. */
+  screening?: { seconds: number; artwork: string; episodes?: number };
   featured?: boolean;
   /** Edit only these ranks to reorder the equal Index slots. URLs and the Mac use independent keys. */
   featuredOrder?: number;
@@ -433,6 +433,22 @@ export const library: readonly ArchiveEntry[] = [
     desktopIcon: "/images/projects/icons/mac-1bit/a-dream.svg",
     screening: { seconds: 450, artwork: "/portfolio/editions/dream/art/02-lake-open.png" },
     links: [{ label: "进入放映室", url: "/portfolio/editions/dream/index.html" }],
+  },
+  {
+    id: "butterfly-tv",
+    title: "Butterfly TV",
+    collection: "make",
+    primaryTheme: "play",
+    secondaryThemes: ["question"],
+    type: "project",
+    status: "published",
+    year: 2026,
+    summary: "凌晨两点，一只蝴蝶接管了电视台。机器开始做梦，精卫还在打卡，女娲今晚想准时回家吃饭。",
+    tags: ["Animation", "Philosophy", "Sound"],
+    portfolioOrder: 21,
+    desktopIcon: "/images/projects/icons/mac-1bit/butterfly-tv.svg",
+    screening: { seconds: 1758, episodes: 21, artwork: "/portfolio/editions/butterfly-tv/art/station.jpg" },
+    links: [{ label: "进入放映室", url: "/portfolio/editions/butterfly-tv/index.html" }],
   },
   {
     id: "film-shelf",

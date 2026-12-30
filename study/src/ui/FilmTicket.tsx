@@ -20,10 +20,13 @@ function FilmTicket({ entry, onOpen }: FilmProps & { entry: (typeof screenings)[
   const { language } = useLanguage();
   const zh = language === "zh";
   const title = projectText(entry, language).title;
+  const episodes = entry.screening.episodes;
   const content = <>
     <span className="film-ticket__art" aria-hidden="true" />
     <span className="film-ticket__title">
-      <small>{zh ? "我的动画短片" : "My animated short"}</small>
+      <small>{episodes
+        ? (zh ? "系列动画 · " + episodes + " 部" : episodes + " animated shorts")
+        : (zh ? "我的动画短片" : "My animated short")}</small>
       <strong>{title}</strong>
     </span>
     <span className="film-ticket__stub">

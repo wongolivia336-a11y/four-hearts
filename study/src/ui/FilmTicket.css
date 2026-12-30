@@ -55,3 +55,25 @@
   .film-ticket__stub { padding-inline-start: 7px; }
   .film-ticket__art { width: 43px; height: 43px; }
 }
+
+.film-invite .film-seat[data-film="butterfly-tv"] .film-ticket {
+  background-color: #372148;
+  background-image: radial-gradient(#ffe5c633 .65px, transparent .85px);
+  background-size: 5px 6px;
+  color: #ffedcd;
+  transform: rotate(-1.25deg);
+}
+.film-seat[data-film="butterfly-tv"] .film-ticket__art {
+  background: url("/portfolio/editions/butterfly-tv/ticket.svg") center/contain no-repeat;
+}
+.film-seat[data-film="butterfly-tv"] .film-ticket__title small { color: #f4cfdd; }
+.film-seat[data-film="butterfly-tv"] .film-ticket__stub { color: #d3fc8e; border-color: #f1d6a699; }
+.film-invite .film-seat[data-film="butterfly-tv"] .film-ticket:focus-visible { outline-color: #d3fc8e; }
+@media (max-width: 910px) {
+  .film-invite .film-seat[data-film="butterfly-tv"] { flex-basis: 100%; justify-content: center; }
+}
+@media (max-width: 575px) {
+  .film-invite .film-seat { flex-basis: 100%; justify-content: center; }
+  .film-invite .film-ticket { width: min(100%, 305px); }
+  .film-invite .film-ticket__stub { margin-inline-start: auto; }
+}
