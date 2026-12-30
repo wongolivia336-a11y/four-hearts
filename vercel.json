@@ -4,5 +4,8 @@
   "installCommand": "cd study && npm ci",
   "buildCommand": "cd study && npm run build",
   "outputDirectory": "study/dist",
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "rewrites": [
+    { "source": "/tv", "destination": "/portfolio/editions/butterfly-tv/index.html" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
 }

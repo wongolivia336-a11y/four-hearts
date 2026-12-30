@@ -15,3 +15,5 @@
 }
 .dream-screening { position: relative; min-height: 0; flex: 1; background: #acb9ac; }
 .dream-screening iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+
+.dream-screening[data-screening="butterfly-tv"] { background: #150b22; }

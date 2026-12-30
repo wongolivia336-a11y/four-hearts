@@ -662,6 +662,10 @@ const projectTextById: Record<string, Record<Language, ProjectText>> = {
     en: { title: "Street Stall", summary: "Run a street food stand. Spread batter, toss rice or draw in hot sugar. The speed of your hand changes what you serve.", tags: ["Game", "Gesture", "Simulation"] },
     zh: { title: "摊上点事儿", summary: "一条可以亲自出摊的小吃街。摊糊、颠锅、画糖画，手上的轻重和快慢都算数。", tags: ["小游戏", "手势", "模拟经营"] },
   },
+  "butterfly-tv": {
+    en: { title: "Butterfly TV", summary: "At 2 a.m. a butterfly takes over the station. Machines dream, Jingwei clocks in, and Nüwa wants to get home in time for dinner. A season of 21 animated shorts in Mandarin.", tags: ["Animation", "Philosophy", "Sound"] },
+    zh: { title: "蝴蝶电视台", summary: "凌晨两点，一只蝴蝶接管了电视台。机器开始做梦，精卫还在打卡，女娲今晚想准时回家吃饭。", tags: ["系列动画", "哲学", "声音"] },
+  },
   "a-dream": {
     en: { title: "A Dream on Record", summary: "I was the wife. I opened a door and became a distant relative. Pick a line from my story to enter the film at that moment.", tags: ["Animation", "Fiction", "Sound"] },
     zh: { title: "记一场梦", summary: "刚才我还是妻子，推开门却成了远房亲戚。我把写下的梦做成动画，点一句原文就能从那里看起。", tags: ["原创动画", "小说", "声音"] },

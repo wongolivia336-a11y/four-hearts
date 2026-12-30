@@ -337,3 +337,34 @@
   .catalog-work__caption { font-size: 11px; }
   .project-index .catalog-work__open { width: calc(100% - 46px); }
 }
+
+.catalog-screening[data-film="butterfly-tv"] {
+  grid-column: 1 / -1;
+  color: #fff3d8;
+  background: #2b193f;
+  --rust: #d5f897;
+}
+.catalog-screening[data-film="butterfly-tv"] button {
+  grid-template-columns: 48% minmax(0, 1fr);
+  background: radial-gradient(ellipse at bottom left, #5b295c, transparent 70%);
+  overflow: hidden;
+}
+.catalog-screening[data-film="butterfly-tv"] img {
+  position: absolute;
+  width: 51%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 75%;
+  mix-blend-mode: normal;
+  mask-image: linear-gradient(to right, #000 74%, transparent 100%);
+}
+.catalog-screening[data-film="butterfly-tv"] button > span { padding: 20px 14px 20px 0; }
+.catalog-screening[data-film="butterfly-tv"] small { color: #e9c9d7; }
+.catalog-screening__line { font: 14px/1.5 var(--font-sans); color: #f4dfcd; }
+.catalog-screening[data-film="butterfly-tv"] button:focus-visible { outline-color: #d5f897; }
+@container (max-width: 570px) {
+  .catalog-screening[data-film="butterfly-tv"] button { grid-template-columns: 42% 1fr; }
+  .catalog-screening[data-film="butterfly-tv"] img { width: 44%; }
+  .catalog-screening[data-film="butterfly-tv"] button > span { padding-block: 14px; }
+  .catalog-screening__line { display: none; }
+}
