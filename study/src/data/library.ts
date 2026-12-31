@@ -443,11 +443,11 @@ export const library: readonly ArchiveEntry[] = [
     type: "project",
     status: "published",
     year: 2026,
-    summary: "凌晨两点，一只蝴蝶接管了电视台。机器开始做梦，精卫还在打卡，女娲今晚想准时回家吃饭。",
+    summary: "凌晨两点，蝴蝶、飞蛾和一阵风轮流值班。三季动画，从机器的梦，播到窗缝里的风声。",
     tags: ["Animation", "Philosophy", "Sound"],
     portfolioOrder: 21,
     desktopIcon: "/images/projects/icons/mac-1bit/butterfly-tv.svg",
-    screening: { seconds: 1758, episodes: 21, artwork: "/portfolio/editions/butterfly-tv/art/station.jpg" },
+    screening: { seconds: 3390, episodes: 45, artwork: "/portfolio/editions/butterfly-tv/art/station2.jpg" },
     links: [{ label: "进入放映室", url: "/portfolio/editions/butterfly-tv/index.html" }],
   },
   {
