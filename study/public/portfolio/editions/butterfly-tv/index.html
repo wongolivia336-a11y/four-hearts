@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="zh-Hans">
+<html lang="zh-Hans" data-station="2">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>蝴蝶电视台 · 第一季 | Butterfly TV</title>
-<meta name="description" content="各位已经睡着的观众，晚上好。王心蕊的 21 部深夜动画，29 分 18 秒。">
-<meta name="theme-color" content="#170c25">
+<title>蝴蝶电视台 · 三季连映 | Butterfly TV</title>
+<meta name="description" content="王心蕊的深夜动画台。第一季，蝴蝶替好眠酒店值夜班。第二季飞蛾接管画面，第三季风接管声音。">
+<meta name="theme-color" content="#041f30">
 <meta property="og:type" content="website">
-<meta property="og:title" content="蝴蝶电视台 · 第一季">
-<meta property="og:description" content="机器做梦，精卫打卡，女娲今晚想准时回家吃饭。21 部动画，29 分 18 秒。">
-<meta property="og:image" content="https://all-about-me-phi.vercel.app/portfolio/editions/butterfly-tv/art/station.jpg">
+<meta property="og:title" content="蝴蝶电视台 · 三季连映">
+<meta property="og:description" content="那晚，蝴蝶只接待了两位客人。一只飞蛾，一阵风。">
+<meta property="og:image" content="https://all-about-me-phi.vercel.app/portfolio/editions/butterfly-tv/art/station2.jpg">
 <meta property="og:url" content="https://all-about-me-phi.vercel.app/tv">
 <link rel="canonical" href="https://all-about-me-phi.vercel.app/tv">
 <link rel="icon" type="image/svg+xml" href="/portfolio/editions/butterfly-tv/ticket.svg">
@@ -184,20 +184,152 @@ html:lang(en) #tracks button{letter-spacing:0;font-family:Georgia,serif}
  html:lang(en) .navmain{gap:6px}
  html:lang(en) #continuous{font-size:11px}
 }
+/* Three push buttons on the same old receiver. */
+:root{--wash:#110c20;--key:#301c3b;--line:#ebcd9866;--flare:#fee09e;--stamp:#b9334b;--button:#d4fe76;--sun:#ffe6a0;--lens:#1f102b;--rim:#795160;--band:#412341}
+:root[data-station="2"]{--wash:#041f30;--key:#0d444b;--line:#7fbdaa65;--mint:#f1fa77;--red:#08545a;--ink:#132d33;--paper:#fff1cd;--dim:#bbd7c7;--flare:#ffde86;--stamp:#d56836;--button:#f3fc84;--sun:#fff7a1;--lens:#072032;--rim:#639793;--band:#104854}
+:root[data-station="3"]{--wash:#0b2327;--key:#5e362d;--line:#dab39172;--mint:#ffb085;--red:#a4412b;--ink:#2f2426;--dim:#d6c9bc;--flare:#ffd0a0;--stamp:#be4c35;--button:#ffa17b;--sun:#ffdcc5;--lens:#0b1c21;--rim:#905343;--band:#59352f}
+:root[data-station="2"] body{background:var(--wash)}
+:root[data-station="3"] body{background:var(--wash)}
+:root[data-station="2"] body:before{background:radial-gradient(ellipse at 16% 26%,#0e6269 0,transparent 62%),radial-gradient(ellipse at 61% 8%,#103656 0,transparent 58%),#061827}
+:root[data-station="3"] body:before{background:radial-gradient(ellipse at 16% 28%,#873d2f89 0,transparent 63%),radial-gradient(ellipse at 71% 8%,#194744 0,transparent 61%),#091b23}
+header{gap:12px;border-color:var(--line)}
+.brand,.logo,.tune{min-width:0}
+h1{color:var(--sun);white-space:nowrap}
+.bug{flex-shrink:0}
+:root[data-station="2"] h1{text-shadow:0 3px #a33b37,3px 4px #030f27}
+:root[data-station="3"] h1{text-shadow:0 3px #a43c31,3px 4px #0d1823}
+:root[data-station="3"] .bug{transform:rotate(-3deg)}
+#dials{display:inline-grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;gap:4px;border:1px solid var(--line);background:var(--lens);border-radius:10px;box-shadow:inset 0 1px 6px #050d18a1,0 1px #ffffff12}
+#dials button{padding:0 clamp(10px,1.28vw,22px);min-height:33px;font:16px var(--song);letter-spacing:.07em;white-space:nowrap;border-radius:5px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;color:#f6e5c5}
+#dials button:before{content:"";width:7px;height:7px;box-shadow:inset 0 1px 1px #04031280;background:var(--rim);border-radius:50%}
+#dials button[aria-pressed="true"]{background:linear-gradient(170deg,#fffad9,var(--button));box-shadow:inset 0 -2px #271d203b,0 2px 3px #09111c;color:var(--ink);font-weight:bold}
+#dials button[aria-pressed="true"]:before{background:#d5432b;box-shadow:0 0 4px #ef6949}
+#dials button[aria-pressed="false"]:hover{border-color:var(--line);color:var(--mint)}
+#tracks{background:var(--lens);border-color:var(--line)}
+#tracks button[aria-pressed="true"]{background:var(--band)}
+#tracks #handset[aria-pressed="true"],#deck #jump{color:var(--mint)}
+#cueTicks i{background:var(--mint)}
+#deck input{--fill:var(--flare)}
+#dials button:focus-visible,#tracks button:focus-visible{outline:2px solid var(--sun)}
+.frame{border-color:var(--flare);background:linear-gradient(135deg,var(--rim),var(--lens) 23%,#120f1f 71%,var(--rim));box-shadow:inset 0 0 0 4px var(--lens),0 16px 40px #08021279}
+aside{box-shadow:4px 6px var(--stamp),8px 12px 24px #0b03196b}
+.seal{box-shadow:inset 0 0 0 2px var(--paper),inset 0 0 0 3px currentColor}
+#seasonTitle{display:flex;align-items:center;gap:9px;padding:14px 2px;border-bottom:1px solid #84614f77;font:16px/1.35 var(--song);color:var(--red);letter-spacing:.055em}
+#seasonTitle:before{content:"";width:23px;height:12px;flex:none;background:repeating-linear-gradient(-53deg,currentColor 0 2px,transparent 2px 5px);opacity:.78}
+:root[data-station="2"] .entry[aria-current=true]{background:#e8e9a1}
+:root[data-station="3"] .entry[aria-current=true]{background:#f3c197}
+.entry[aria-current=true] .eName,.entry[aria-current=true] .episode{color:var(--red)}
+#plain>.navmain{flex-shrink:0}
+footer{border-color:var(--line);color:var(--dim)}
+html:lang(en) #dials button{letter-spacing:0;font-size:15px;font-family:Georgia,serif}
+html:lang(en) #seasonTitle{font:16px/1.3 Georgia,serif;letter-spacing:0}
+@media(max-width:1230px){
+ .tune .cut{display:none}
+ .tune{gap:14px}
+ .logo{gap:9px}
+ .bug{width:48px}
+ h1{font-size:36px}
+ #dials button{padding-inline:11px;gap:6px}
+}
+@media(max-width:1060px){
+ header{min-height:72px}
+ #season,.tune .divider{display:none}
+ #dials button{padding-inline:9px;font-size:15px}
+ .tune{gap:10px}
+ h1{font-size:33px}
+ #tracks button{padding-inline:9px;font-size:14px}
+}
+@media(max-width:910px){
+ .tune a[href="#list"]{display:none!important}
+ .bug{width:42px}
+ #dials button{padding-inline:8px}
+ .brand,.tune{flex-shrink:0}
+}
+@media(max-width:800px){
+ header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 5px;padding:14px 0 13px;margin-bottom:15px}
+ #dials{grid-area:2 / 1 / 3 / 3;padding:3px;border-radius:9px}
+ #dials button{height:35px;min-height:35px;gap:7px}
+ #tracks button{height:33px}
+ .logo{gap:7px}
+ .tune{justify-self:end}
+ .bug{width:36px}
+ h1{font-size:clamp(20px,6.35vw,34px);letter-spacing:0}
+ #seasonTitle{font-size:16px;padding:12px 1px}
+ #tracks{padding:2px}
+ #plain{gap:8px}
+}
+@media(max-width:455px){
+ header{gap:10px 4px}
+ #tracks button{font-size:13px;padding-inline:8px}
+ .brand .bug{width:30px}
+ .logo{gap:5px}
+ #plain h2{font-size:clamp(17px,5vw,22px);text-wrap:pretty}
+ #plain #tag{letter-spacing:.02em}
+ #plain .navmain{gap:7px}
+}
+@media(max-width:362px){
+ #handset svg{display:none}
+ .brand .bug{width:25px}
+ #tracks button{padding-inline:6px}
+ #dials button{font-size:14px;gap:5px;padding-inline:4px}
+ html:lang(en) #dials button{font-size:13px}
+ #list{padding-inline:12px}
+}
+header .tune,header .brand,#dials{flex-shrink:0;white-space:nowrap}
+@media(min-width:1061px) and (max-height:850px){
+ .wrap{width:min(93vw,clamp(1070px,calc(205vh - 334px),1260px))}
+}
+@media(min-width:1061px) and (max-height:705px){
+ .wrap{width:min(93vw,1080px)}
+ main{grid-template-columns:minmax(0,1.47fr) minmax(354px,1fr)}
+ .bug{width:47px}.logo,.tune{gap:12px}.tune .cut{display:none}
+ h1{font-size:35px}
+ #dials button{padding-inline:12px}
+}
+@media(max-width:1120px){.tune a[href="#list"]{display:none!important}}
+@media(min-width:801px) and (max-width:948px){
+ #plain{flex-wrap:wrap}
+ #plain h2{font-size:20px;margin-bottom:0}
+ #plain .navmain{margin-left:auto}
+}
+@media(max-width:365px){#plain{flex-wrap:wrap}#plain .navmain{margin-left:auto}}
 </style></head>
 <body>
 <canvas id="stars" aria-hidden="true"></canvas>
 <div class="wrap">
 <header>
-<div class="brand"><a class="logo" href="#" title="回到开播画面"><svg viewBox="-42 -28 84 56" class="bug" aria-hidden="true"><g fill="currentColor"><path id="wing" d="M0 3C-1-15 32-33 38-25C44-16 30-1 18 2C37 4 27 28 13 24Q4 23 0 3M0-4Q3-15 11-19Q3-11 1-3"/><use href="#wing" transform="scale(-1 1)"/></g><path fill="#210b29" d="M0-11Q1 0 11 0Q1 0 0 11Q-1 0-11 0Q-1 0 0-11"/></svg><h1>蝴蝶电视台</h1></a><span class="season">第一季</span></div>
-
+<div class="brand"><a class="logo" href="#" title="回到开播画面"><svg viewBox="-42 -28 84 56" class="bug" aria-hidden="true">
+<defs>
+ <g id="butterflyMark" fill="currentColor">
+  <path id="wing" d="M0 3C-1-15 32-33 38-25C44-16 30-1 18 2C37 4 27 28 13 24Q4 23 0 3M0-4Q3-15 11-19Q3-11 1-3"/><use href="#wing" transform="scale(-1 1)"/>
+  <path fill="var(--lens)" d="M0-11Q1 0 11 0Q1 0 0 11Q-1 0-11 0Q-1 0 0-11"/>
+ </g>
+ <g id="mothMark" fill="currentColor">
+  <g id="mwing"><path d="M1 0Q14-20 40-22Q40 3 30 4Q27 18 14 24Q5 24 1 0Z"/>
+  <path d="M30-20Q31-6 25 4L8 14M22-15Q22-7 17 3" stroke="var(--lens)" stroke-width="3" fill="none"/>
+  <circle cx="15" cy="-6" r="3" fill="#bb4336"/><circle cx="16" cy="11" r="4" fill="var(--lens)"/></g>
+  <use href="#mwing" transform="scale(-1 1)"/><ellipse cy="5" rx="4" ry="16"/>
+  <path d="M0-3Q0-19 12-23M0-3Q0-19-12-23" stroke="currentColor" stroke-width="2.6" fill="none"/>
+ </g>
+ <g id="windMark" fill="none" stroke-linecap="round" stroke="currentColor">
+  <path stroke-width="4" d="M-39-8Q-27-3-5-10C16-16-2-32-7-19M-30 3Q-7 3 20-8C39-16 43 9 27 5M-34 14Q-15 16-2 10C16 3 20 25 4 22"/>
+  <path fill="currentColor" stroke="none" d="M31 11L33 17 40 19 33 21 31 27 29 21 23 19 29 17Z"/>
+ </g>
+</defs>
+<use id="stationMark" href="#mothMark"/>
+</svg><h1>蝴蝶电视台</h1></a></div>
+<div id="dials" role="group" aria-label="选择季数">
+ <button type="button" data-season="1" aria-pressed="false">第一季</button>
+ <button type="button" data-season="2" aria-pressed="true">第二季</button>
+ <button type="button" data-season="3" aria-pressed="false">第三季</button>
+</div>
 <div class="tune"><span class="cut"></span>
 <span id="tracks" role="group" aria-label="声轨">
 <button id="handset" title="听筒版 · 女声配音" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M6.26 2.68c.73-.39 1.62-.08 2 .67l2.03 4.17c.32.67.17 1.46-.39 1.97l-1.7 1.54a15.3 15.3 0 0 0 4.92 4.88l1.52-1.75c.46-.56 1.26-.73 1.92-.43l4.21 1.99c.79.38 1.11 1.27.74 2.05l-1.3 2.75c-.46.9-1.37 1.41-2.43 1.28A19.14 19.14 0 0 1 2.2 6.53c-.2-1.12.31-2.09 1.31-2.58Z"/></svg>听筒</button><button id="original" aria-pressed="false" title="原声版 · 无配音">原声</button></span><i class="divider"></i><button id="season">全季</button><a href="#list">节目单 ↓</a></div>
 </header><main><section aria-label="放映厅">
 <div class="frame" id="player"><div class="screen">
 <video id="film" controls playsinline preload="none" aria-label="本期影片"></video>
-<button class="cover" id="cover"><img src="/portfolio/editions/butterfly-tv/art/station.jpg" id="picture" alt="蝴蝶电视台"><span class="action"><span id="watch">从头放映</span><b id="length">29:18</b></span></button>
+<button class="cover" id="cover"><img fetchpriority="high" id="picture" alt="蝴蝶电视台"><span class="action"><span id="watch">从头放映</span><b id="length"></b></span></button>
 <canvas id="snow" width="312" height="234" aria-hidden="true"></canvas>
 </div>
 <div id="deck" hidden role="group" aria-label="播放控制">
@@ -219,38 +351,102 @@ html:lang(en) #tracks button{letter-spacing:0;font-family:Georgia,serif}
 </div>
 </section>
 <aside id="list"><div class="liner"><h3>今晚节目单</h3><span class="seal">深夜放映</span></div>
-<nav id="tabs" aria-label="节目分类"></nav>
+<div id="seasonTitle" aria-live="polite"></div>
+<nav id="tabs" aria-label="节目分类" hidden></nav>
 <div id="queue" aria-label="按放映顺序选择节目"></div>
-<div class="tail"><span id="total">共 21 部</span><span class="cut"></span><a id="file" href="#" download>保存本集 ↓</a></div>
+<div class="tail"><span id="total"></span><span class="cut"></span><a id="file" href="#" download>保存本集 ↓</a></div>
 </aside></main>
 <footer><span id="night">凌晨两点开播　·　困了随时关机。</span><span><a id="share" href="/tv" target="_blank" rel="noopener">分享本集</a><a id="poster" href="/portfolio/editions/butterfly-tv/art/poster.jpg" target="_blank" rel="noopener">海报</a><a id="homeLink" href="/#index" target="_top">王心蕊 ↗</a></span></footer></div>
 <script>
-const rows=[{"id": "01", "group": 1, "label": "正篇 01", "d": 126, "meta": ["大睡理论"]}, {"id": "02", "group": 1, "label": "正篇 02", "d": 96, "meta": ["时间失踪案"]}, {"id": "16", "group": 3, "label": "台间短片 01", "d": 48, "meta": ["当世界变成素材库"]}, {"id": "03", "group": 1, "label": "正篇 03", "d": 96, "meta": ["大忘理论"]}, {"id": "04", "group": 1, "label": "正篇 04", "d": 96, "meta": ["猜你喜欢"]}, {"id": "13", "group": 2, "label": "特别篇 01", "d": 96, "meta": ["一台想要更多的机器"]}, {"id": "05", "group": 1, "label": "正篇 05", "d": 96, "meta": ["女娲补班"]}, {"id": "18", "group": 3, "label": "台间短片 03", "d": 48, "meta": ["恭喜你，终于正常了"]}, {"id": "06", "group": 1, "label": "正篇 06", "d": 96, "meta": ["我的胃不同意"]}, {"id": "14", "group": 2, "label": "特别篇 02", "d": 96, "meta": ["欲望的欲望"]}, {"id": "07", "group": 1, "label": "正篇 07", "d": 96, "meta": ["两个人工智能相爱了"]}, {"id": "17", "group": 3, "label": "台间短片 02", "d": 48, "meta": ["我的人生由算法代选"]}, {"id": "08", "group": 1, "label": "正篇 08", "d": 96, "meta": ["请证明你是人类"]}, {"id": "15", "group": 2, "label": "特别篇 03", "d": 96, "meta": ["子非鱼，安知鱼的用户画像？"]}, {"id": "09", "group": 1, "label": "正篇 09", "d": 96, "meta": ["大闲理论"]}, {"id": "20", "group": 3, "label": "台间短片 05", "d": 48, "meta": ["欲望制造厂"]}, {"id": "10", "group": 1, "label": "正篇 10", "d": 96, "meta": ["精卫今天还要打卡吗"]}, {"id": "19", "group": 3, "label": "台间短片 04", "d": 48, "meta": ["做一只蝴蝶是什么感觉？"]}, {"id": "11", "group": 1, "label": "正篇 11", "d": 96, "meta": ["外婆的高清修复"]}, {"id": "21", "group": 3, "label": "台间短片 06", "d": 48, "meta": ["今天谁来替我内疚？"]}, {"id": "12", "group": 1, "label": "正篇 12", "d": 96, "meta": ["收视率为零"]}], $=s=>document.getElementById(s), video=$('film'),queue=$('queue'),tabs=$('tabs')
+const firstRows=[{"id": "01", "group": 1, "label": "正篇 01", "d": 126, "meta": ["大睡理论"]}, {"id": "02", "group": 1, "label": "正篇 02", "d": 96, "meta": ["时间失踪案"]}, {"id": "16", "group": 3, "label": "台间短片 01", "d": 48, "meta": ["当世界变成素材库"]}, {"id": "03", "group": 1, "label": "正篇 03", "d": 96, "meta": ["大忘理论"]}, {"id": "04", "group": 1, "label": "正篇 04", "d": 96, "meta": ["猜你喜欢"]}, {"id": "13", "group": 2, "label": "特别篇 01", "d": 96, "meta": ["一台想要更多的机器"]}, {"id": "05", "group": 1, "label": "正篇 05", "d": 96, "meta": ["女娲补班"]}, {"id": "18", "group": 3, "label": "台间短片 03", "d": 48, "meta": ["恭喜你，终于正常了"]}, {"id": "06", "group": 1, "label": "正篇 06", "d": 96, "meta": ["我的胃不同意"]}, {"id": "14", "group": 2, "label": "特别篇 02", "d": 96, "meta": ["欲望的欲望"]}, {"id": "07", "group": 1, "label": "正篇 07", "d": 96, "meta": ["两个人工智能相爱了"]}, {"id": "17", "group": 3, "label": "台间短片 02", "d": 48, "meta": ["我的人生由算法代选"]}, {"id": "08", "group": 1, "label": "正篇 08", "d": 96, "meta": ["请证明你是人类"]}, {"id": "15", "group": 2, "label": "特别篇 03", "d": 96, "meta": ["子非鱼，安知鱼的用户画像？"]}, {"id": "09", "group": 1, "label": "正篇 09", "d": 96, "meta": ["大闲理论"]}, {"id": "20", "group": 3, "label": "台间短片 05", "d": 48, "meta": ["欲望制造厂"]}, {"id": "10", "group": 1, "label": "正篇 10", "d": 96, "meta": ["精卫今天还要打卡吗"]}, {"id": "19", "group": 3, "label": "台间短片 04", "d": 48, "meta": ["做一只蝴蝶是什么感觉？"]}, {"id": "11", "group": 1, "label": "正篇 11", "d": 96, "meta": ["外婆的高清修复"]}, {"id": "21", "group": 3, "label": "台间短片 06", "d": 48, "meta": ["今天谁来替我内疚？"]}, {"id": "12", "group": 1, "label": "正篇 12", "d": 96, "meta": ["收视率为零"]}], $=s=>document.getElementById(s), video=$('film'),queue=$('queue'),tabs=$('tabs')
 const time=n=>[Math.floor(n/60),n%60].map(x=>String(x).padStart(2,'0')).join(':')
-const art=r=>'/portfolio/editions/butterfly-tv/art/'+r.id+'.jpg'
-const speech={"01":[[6.45,8.3161],[52.39,55.4264]],"02":[[20.8496,22.8885],[89.84,91.7044]],"16":[[25.8419,29.8857]],"03":[[3.6947,7.1069]],"04":[[29.72,31.3901],[81.64,83.3257]],"13":[[8.79,10.7462],[75.46,79.5724]],"05":[[16.44,18.8472],[69.71,72.5247],[77.906,80.0027]],"18":[[11.7467,13.9283],[36.87,39.3651]],"06":[[11.86,12.6319],[80.69,83.5346]],"14":[[67.0,68.7802],[90.43,92.0296]],"07":[[8.29,9.8023],[57.77,60.602],[88.95,90.7255]],"17":[[16.42,19.002],[41.58,43.8915]],"08":[[4.72,7.2956],[67.8667,70.8162],[83.96,86.2547]],"15":[[60.6241,64.4651],[88.71,90.9331]],"09":[[60.2325,63.4115],[68.6757,70.3575]],"20":[[29.8504,33.1134],[41.8916,44.705]],"10":[[21.3879,24.0574],[79.21,80.2668],[83.42,86.0421]],"19":[[39.3478,44.467]],"11":[[17.48,19.7899],[42.5084,44.6884],[59.24,61.1947]],"21":[[16.6125,20.5253],[33.65,35.5891]],"12":[[3.83,7.1083],[8.0573,11.433],[58.72,61.3081],[77.2724,80.7486]]}
-let phone=true,category=0,auto=true,serial=0,started=false,after=false,main=rows[0],playlist=rows.slice(),tuneTimer,moveAt=0
-const voiced=()=>phone
-const episodeSrc=r=>'/portfolio/editions/butterfly-tv/'+(phone?'phone/':'original/')+r.id+'.mp4'
+
+const firstSpeech={"01":[[6.45,8.3161],[52.39,55.4264]],"02":[[20.8496,22.8885],[89.84,91.7044]],"16":[[25.8419,29.8857]],"03":[[3.6947,7.1069]],"04":[[29.72,31.3901],[81.64,83.3257]],"13":[[8.79,10.7462],[75.46,79.5724]],"05":[[16.44,18.8472],[69.71,72.5247],[77.906,80.0027]],"18":[[11.7467,13.9283],[36.87,39.3651]],"06":[[11.86,12.6319],[80.69,83.5346]],"14":[[67.0,68.7802],[90.43,92.0296]],"07":[[8.29,9.8023],[57.77,60.602],[88.95,90.7255]],"17":[[16.42,19.002],[41.58,43.8915]],"08":[[4.72,7.2956],[67.8667,70.8162],[83.96,86.2547]],"15":[[60.6241,64.4651],[88.71,90.9331]],"09":[[60.2325,63.4115],[68.6757,70.3575]],"20":[[29.8504,33.1134],[41.8916,44.705]],"10":[[21.3879,24.0574],[79.21,80.2668],[83.42,86.0421]],"19":[[39.3478,44.467]],"11":[[17.48,19.7899],[42.5084,44.6884],[59.24,61.1947]],"21":[[16.6125,20.5253],[33.65,35.5891]],"12":[[3.83,7.1083],[8.0573,11.433],[58.72,61.3081],[77.2724,80.7486]]}
+
 const request=new URLSearchParams(location.search)
 const en=request.get('lang')==='en'
 const label=(zh,english)=>en?english:zh
 const shows=["The Big Sleep","The Missing Minute","The Art of Forgetting","For You","Nüwa Works Overtime","My Stomach Objects","Two AIs Fall in Love","Prove You're Human","The Art of Idleness","Does Jingwei Still Have to Clock In?","Grandma, Remastered","Zero Viewers","A Machine That Wants More","Wanting to Want","How Do You Know a Fish’s Profile?","A World of Assets","Autopilot","Congratulations, You're Normal","What Is It Like to Be a Butterfly?","The Desire Factory","Who Will Feel Guilty for Me?"]
 if(en){
  document.documentElement.lang='en'
- document.title="Butterfly TV · Season One | Olivia Wong"
- for(const r of rows){
+
+ for(const r of firstRows){
   r.meta[0]=shows[Number(r.id)-1]
   r.label=['','Episode','Special','Interlude'][r.group]+' '+r.label.slice(-2)
  }
 }
-function episodeLink(){
+const seasons={"2":[{"id":"01","num":201,"title":"飞蛾扑火，案情有变","en":"Case of the Moth","d":78,"voice":[[3.7,7.1309],[18.29,21.8073]]},{"id":"02","num":202,"title":"好眠酒店的标准间","en":"The Standard Room","d":66,"voice":[[3.64,7.0787],[52.04,54.1075]]},{"id":"03","num":203,"title":"大象，请你喵一声","en":"Please Meow, Elephant","d":60,"voice":[[12.64,14.4655]]},{"id":"04","num":204,"title":"到底是谁在掉粉？","en":"Who Is Shedding Dust?","d":60,"voice":[[12.44,14.519]]},{"id":"05","num":205,"title":"市长今天露了八颗牙","en":"Eight Teeth at Dusk","d":60,"voice":[[3.74,7.0085]]},{"id":"06","num":206,"title":"我妈被识别成了背景","en":"My Mother, the Background","d":66,"voice":[[58.74,59.9325]]},{"id":"07","num":207,"title":"颜色失踪案","en":"The Missing Colour","d":60,"voice":[]},{"id":"08","num":208,"title":"请购买正版现实","en":"Reality, Premium Edition","d":66,"voice":[[3.64,6.7588],[40.24,41.9823]]},{"id":"09","num":209,"title":"一只蜱虫的宇宙简史","en":"A Brief History of a Tick","d":66,"voice":[[19.84,22.223],[59.96,62.7701]]},{"id":"10","num":210,"title":"地图比城市大了一点","en":"A Map Slightly Too Big","d":66,"voice":[[3.62,5.6986],[58.17,61.1151]]},{"id":"11","num":211,"title":"你怎么知道你醒了？","en":"Are You Awake?","d":66,"voice":[[47.2,48.7185]]},{"id":"12","num":212,"title":"大暗理论","en":"In Praise of Darkness","d":72,"voice":[[18.29,20.3565],[43.76,45.8387]]}],"3":[{"id":"01","num":301,"title":"寻风启事","en":"A Missing Wind","d":84,"voice":[[3.92,6.3901],[10.35,11.4686]]},{"id":"02","num":302,"title":"您听到的安静由本台提供","en":"Silence, Courtesy of This Station","d":66,"voice":[[3.66,5.6576],[57.24,59.7184]]},{"id":"03","num":303,"title":"全票通过","en":"Passed Unanimously","d":66,"voice":[[23.44,26.1586]]},{"id":"04","num":304,"title":"回声拒绝复读","en":"The Echo Talks Back","d":66,"voice":[[22.24,22.9537],[50.33,50.8877]]},{"id":"05","num":305,"title":"安静小区","en":"The Quiet Neighbourhood","d":60,"voice":[]},{"id":"06","num":306,"title":"谁在替大海配音","en":"Who Dubs the Sea?","d":66,"voice":[[49.7,51.779]]},{"id":"07","num":307,"title":"妈妈的口音已被修复","en":"An Accent Repaired","d":66,"voice":[[48.93,52.4484]]},{"id":"08","num":308,"title":"一个喷嚏的社会关系","en":"The Social Life of a Sneeze","d":72,"voice":[[11.5,13.6575],[56.61,58.9285]]},{"id":"09","num":309,"title":"空气有限公司","en":"Air, Incorporated","d":72,"voice":[[58.24,59.2772]]},{"id":"10","num":310,"title":"沉默的版权","en":"Copyrighting Silence","d":66,"voice":[]},{"id":"11","num":311,"title":"本台没有收到您的声音","en":"An Empty Call","d":72,"voice":[[60.84,63.7188]]},{"id":"12","num":312,"title":"万窍","en":"Ten Thousand Openings","d":90,"voice":[[77.55,81.7765]]}]}
+const library='/portfolio/editions/butterfly-tv/'
+const stationNames={
+ '1':label('各位已经睡着的观众，晚上好','Good evening to everyone already asleep'),
+ '2':label('请勿跟随本行字幕飞行','Please Do Not Follow These Subtitles in Flight'),
+ '3':label('请保留一点杂音','Please Leave a Little Static')
+}
+const stationLabels={'1':label('第一季','Season 1'),'2':label('第二季','Season 2'),'3':label('第三季','Season 3')}
+const markNames={'1':'butterflyMark','2':'mothMark','3':'windMark'}
+const requested=request.get('s')
+const initial=Object.hasOwn(stationLabels,requested)?requested:request.has('ep')?'1':'2'
+let edition,rows,speech,seconds,stationArt
+let phone=request.get('track')!=='original',category=0,auto=true,serial=0,started=false,after=false,main,playlist,tuneTimer,moveAt=0
+const voiced=()=>phone&&Boolean(speech[main.id]?.length)
+const code=r=>r.num??r.id
+const episodeSrc=r=>library+(phone?'phone/':'original/')+code(r)+'.mp4'
+const art=r=>library+'art/'+code(r)+'.jpg'
+function setStation(s,episode){
+ edition=s
+ const original=s==='1'
+ const titles=stationLabels[s]
+ document.documentElement.dataset.station=s
+ document.title=label('蝴蝶电视台 · '+titles+' | '+stationNames[s],'Butterfly TV · '+titles+' | Olivia Wong')
+ document.querySelector('meta[name="theme-color"]').content=({1:'#170c25',2:'#041f30',3:'#0b2327'})[s]
+ $('stationMark').setAttribute('href','#'+markNames[s])
+ $('seasonTitle').textContent=stationNames[s]
+ $('seasonTitle').hidden=original
+ $('tabs').hidden=!original
+ $('dials').setAttribute('aria-label',label('选择季数','Choose season'))
+ for(const button of $('dials').children){
+  const value=button.dataset.season
+  button.textContent=stationLabels[value]
+  button.title=stationNames[value]
+  button.setAttribute('aria-pressed',String(s===value))
+ }
+ stationArt=library+'art/station'+(original?'':s)+'.jpg'
+ $('poster').href=original?library+'art/poster.jpg':stationArt
+ rows=original?firstRows:seasons[s].map(item=>({
+   id:String(item.id).padStart(2,'0'),num:item.num,d:Number(item.d),
+   meta:[en?(item.en||item.title):item.title],
+   label:label('第 '+String(item.id).padStart(2,'0')+' 集','Episode '+String(item.id).padStart(2,'0'))
+ }))
+ seconds=rows.reduce((n,r)=>n+r.d,0)
+ speech=original?firstSpeech:Object.fromEntries(seasons[s].map(r=>[String(r.id).padStart(2,'0'),r.voice||[]]))
+ const picked=episode&&rows.find(r=>r.id===episode.padStart(2,'0'))
+ main=picked||rows[0]
+ playlist=rows
+ build(0)
+ view(main,false,!picked)
+}
+function stationURL(includeEpisode){
  const u=new URL('/tv',location.origin)
- u.searchParams.set('ep',main.id)
+ if(edition!=='1'||!includeEpisode)u.searchParams.set('s',edition)
+ if(includeEpisode)u.searchParams.set('ep',main.id)
  if(!phone)u.searchParams.set('track','original')
  if(en)u.searchParams.set('lang','en')
  return u.href
 }
+function episodeLink(){return stationURL(true)}
+function updateAddress(){
+ if(window!==window.top||!/^\/tv\/?$/.test(location.pathname))return
+ const isOpening=$('picture').getAttribute('src')===stationArt&&!started
+ history.replaceState(history.state,'',stationURL(!isOpening))
+}
+$('dials').addEventListener('click',e=>{
+ const button=e.target.closest('button[data-season]')
+ if(!button||edition===button.dataset.season)return
+ flicker()
+ setStation(button.dataset.season,null)
+ updateAddress()
+})
+
 let shareTimer
 const shareText=label('分享本集','Share episode')
 $('share').onclick=async e=>{
@@ -288,10 +484,10 @@ function flicker(){
 function refreshCues(){
  const area=$('cueTicks')
  area.replaceChildren()
- $('jump').hidden=!phone
+ $('jump').hidden=!voiced()
  const third=queue.querySelector('[data-key="03"] .episode')
- if(third)third.textContent=rows.find(x=>x.id==='03').label+(phone?'':label(' · 无声',' · Silent'))
- if(!phone)return
+ if(edition==='1'&&third)third.textContent=rows.find(x=>x.id==='03').label+(phone?'':label(' · 无声',' · Silent'))
+ if(!voiced())return
  for(const [start,end] of speech[main.id]){
   const tick=document.createElement('i')
   tick.style.left=(100*start/main.d)+'%'
@@ -305,7 +501,7 @@ function nextCue(){
  return Math.max(0,entry[0]-.74)
 }
 $('jump').onclick=()=>{
- if(!phone)return
+ if(!voiced())return
  const t=nextCue()
  video.currentTime=t
  if(video.muted)video.muted=false
@@ -315,7 +511,7 @@ $('jump').onclick=()=>{
 function trace(){
  const t=video.currentTime||0
  let lit=false
- if(phone){
+ if(voiced()){
   const list=speech[main.id]
   for(let k=0;k<list.length;k++){
    const [a,b]=list[k]
@@ -362,8 +558,8 @@ function mount(src,pic,watch,d,run=false,t=0,paused=false){
  $('cover').hidden=run||paused;pixels.classList.toggle('running',run||paused)
  let save=$('file')
  save.href=src
- save.download=main.id+'-'+main.meta[0]+(voiced(main)?'-听筒版':'')+'.mp4'
- video.setAttribute('aria-label',main.meta[0]+(voiced(main)?label(' · 听筒版',' · Receiver'):''))
+ save.download='S'+edition+'-'+main.id+'-'+main.meta[0]+(voiced()?'-听筒版':'')+'.mp4'
+ video.setAttribute('aria-label',main.meta[0]+(voiced()?label(' · 听筒版',' · Receiver'):''))
  video.poster=pic;video.preload=(run||paused)?'auto':'none';video.src=src
  if(t || run || paused)video.currentTime=t
  if(paused)started=true
@@ -397,13 +593,13 @@ function selectTrack(next){
  const current=started&&!after
  const playing=current&&!video.paused
  const hold=current?Math.min(main.d-.055,Math.max(video.currentTime,moveAt)):0
- const isOpening=!current&&$('picture').getAttribute('src')==='/portfolio/editions/butterfly-tv/art/station.jpg'
+ const isOpening=!current&&$('picture').getAttribute('src')===stationArt
  const wasAfter=after
  const title=$('watch').textContent
- const total=$('length').textContent==='29:18'
+ const total=$('length').textContent===time(seconds)
  flicker()
- mount(episodeSrc(main),isOpening?'/portfolio/editions/butterfly-tv/art/station.jpg':art(main),title,total?1758:main.d,playing,hold,current&&!playing)
- after=wasAfter
+ mount(episodeSrc(main),isOpening?stationArt:art(main),title,total?seconds:main.d,playing,hold,current&&!playing)
+ after=wasAfter;updateAddress()
 }
 $('handset').onclick=()=>selectTrack(true)
 $('original').onclick=()=>selectTrack(false)
@@ -411,19 +607,19 @@ function view(r,run=false,first=false){
  main=r
  $('name').textContent=r.meta[0];$('tag').textContent=r.label
  const all=first&&auto&&!category
- mount(episodeSrc(r),first?'/portfolio/editions/butterfly-tv/art/station.jpg':art(r),all?label('从头放映','Play season'):label('播放本集','Play episode'),all?1758:r.d,run)
+ mount(episodeSrc(r),first?stationArt:art(r),all?label('从头放映','Play season'):label('播放本集','Play episode'),all?seconds:r.d,run)
 }
 document.addEventListener('keydown',event=>{
  if(event.key==='Escape' && window!==window.top && !document.fullscreenElement) {
   window.parent.postMessage({type:'butterfly-tv-close'}, location.origin)
  }
 })
-function move(n){let j=playlist.indexOf(main),r=playlist[j+n];if(r){flicker();view(r,true)}}
+function move(n){let j=playlist.indexOf(main),r=playlist[j+n];if(r){flicker();view(r,true);updateAddress()}}
 function scrollPlayer(){if(window.innerWidth<=800||$('player').getBoundingClientRect().top<0)$('player').scrollIntoView({block:'start'})}
 function build(k){
  let rowsShown=rows.filter(r=>!k||r.group===k)
  category=k;tabs.replaceChildren();queue.replaceChildren()
- ;(en?['All','Main','Specials','Shorts']:['全季','正篇','特别篇','台间']).forEach((label,num)=>{
+ if(edition==='1')(en?['All','Main','Specials','Shorts']:['全季','正篇','特别篇','台间']).forEach((label,num)=>{
   const b=document.createElement('button')
   b.innerHTML=label+'<b>'+rows.filter(r=>!num||r.group===num).length+'</b>'
   b.setAttribute('aria-pressed',String(k===num))
@@ -431,8 +627,12 @@ function build(k){
  })
  for(let r of rowsShown){
   const el=document.createElement('button');el.className='entry';el.dataset.key=r.id
-  el.innerHTML='<img loading="lazy" decoding="async" alt="" src="'+art(r)+'"><span><span class="meta"><span class="episode">'+r.label+(r.id==='03'&&!phone?label(' · 无声',' · Silent'):'')+'</span><span>'+time(r.d)+'</span></span><span class="eName">'+r.meta[0]+'</span></span>'
-  el.onclick=()=>{playlist=rowsShown;flicker();view(r,true);scrollPlayer()}
+  el.innerHTML='<img loading="lazy" decoding="async" fetchpriority="low" alt=""><span><span class="meta"><span class="episode"></span><span class="runtime"></span></span><span class="eName"></span></span>'
+  el.querySelector('img').src=library+'art/t'+code(r)+'.jpg'
+  el.querySelector('.episode').textContent=r.label+(edition==='1'&&r.id==='03'&&!phone?label(' · 无声',' · Silent'):'')
+  el.querySelector('.runtime').textContent=time(r.d)
+  el.querySelector('.eName').textContent=r.meta[0]
+  el.onclick=()=>{playlist=rowsShown;flicker();view(r,true);updateAddress();scrollPlayer()}
   queue.append(el)
  }
  $('total').textContent=rowsShown.length+label(' 部 / ',' films / ')+time(rowsShown.reduce((s,x)=>s+x.d,0));queue.scrollTop=0;mark()
@@ -441,7 +641,7 @@ $('cover').onclick=()=>{if(video.error){recover();return}if(after)video.currentT
 $('back').onclick=()=>move(-1);$('next').onclick=()=>move(1)
 $('continuous').onclick=()=>{
  auto=!auto;$('continuous').setAttribute('aria-pressed',String(auto))
- if(!started&&main.id==='01'){$('watch').textContent=auto?label('从头放映','Play season'):label('播放本集','Play episode');$('length').textContent=auto?'29:18':time(main.d)}
+ if(!started&&$('picture').getAttribute('src')===stationArt){$('watch').textContent=auto?label('从头放映','Play season'):label('播放本集','Play episode');$('length').textContent=time(auto?seconds:main.d)}
 }
 video.addEventListener('ended',()=>{
  if(!video.ended)return
@@ -450,7 +650,7 @@ video.addEventListener('ended',()=>{
   after=true;$('cover').hidden=false;pixels.classList.remove('running');$('picture').src=art(main);$('watch').textContent=label('再看一遍','Replay');$('length').textContent=time(main.d)
  }
 })
-function home(){build(0);playlist=rows;view(rows[0],false,true);scrollPlayer()}
+function home(){build(0);playlist=rows;view(rows[0],false,true);updateAddress();scrollPlayer()}
 $('season').onclick=home
 document.querySelector('.logo').onclick=e=>{e.preventDefault();home();window.scrollTo(0,0)}
 const deck=$('deck'), seek=$('seek'), gain=$('gain')
@@ -486,7 +686,7 @@ for(let e of ['timeupdate','durationchange','seeking','loadedmetadata'])video.ad
 for(let e of ['play','pause','ended','canplay'])video.addEventListener(e,transport)
 video.addEventListener('volumechange',volume)
 new MutationObserver(transport).observe($('cover'),{attributes:true,attributeFilter:['hidden']})
-video.controls=false;transport();volume()
+video.controls=false
 $('expand').onclick=async()=>{
  try{
   if(video.requestFullscreen){video.controls=true;await video.requestFullscreen()}
@@ -528,9 +728,9 @@ if(en){
   }
  })
 }
-const entry=rows.find(r=>r.id===request.get('ep'))
-phone=request.get('track')!=='original'
-window.addEventListener('resize',stars);stars();snow();build(0);view(entry||rows[0],false,!entry)
+window.addEventListener('resize',stars);stars();snow()
+setStation(initial,request.get('ep'))
+transport();volume()
 if(!still)setInterval(()=>{if(!document.hidden&&!$('cover').hidden)snow(performance.now())},114)
 </script>
 </body></html>

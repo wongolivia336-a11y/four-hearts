@@ -76,7 +76,7 @@ function Work({ entry, onOpen, featured }: {
           data-project-context="all-projects" onClick={open}>
           <img src={artwork} alt="" loading="lazy" decoding="async" />
           <span>
-            <small>{episodes ? (zh ? "第一季 · " + episodes + " 部" : "Season 1 · " + episodes + " shorts") : (zh ? "独立动画" : "Animated short")}　<time dateTime={`PT${seconds}S`}>{filmTime(seconds)}</time></small>
+            <small>{episodes ? (zh ? "三季 · " + episodes + " 部" : "3 seasons · " + episodes + " shorts") : (zh ? "独立动画" : "Animated short")}　<time dateTime={`PT${seconds}S`}>{filmTime(seconds)}</time></small>
             <strong>{work.title}</strong>
             {episodes && <span className="catalog-screening__line">{zh ? "各位已经睡着的观众，晚上好。" : "Good evening to everyone already asleep."}</span>}
             <span className="catalog-screening__action">
