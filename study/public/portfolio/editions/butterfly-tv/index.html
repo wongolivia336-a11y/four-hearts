@@ -293,6 +293,35 @@ header .tune,header .brand,#dials{flex-shrink:0;white-space:nowrap}
  #plain .navmain{margin-left:auto}
 }
 @media(max-width:365px){#plain{flex-wrap:wrap}#plain .navmain{margin-left:auto}}
+
+@media(min-width:801px) and (max-height:660px) {
+ .wrap{width:min(94vw,clamp(765px,calc(168vh + 97px),1196px))}
+ header{min-height:58px;margin-bottom:10px}
+ main{gap:clamp(20px,2vw,30px);grid-template-columns:minmax(0,clamp(350px,calc(133.33vh - 169px),711px)) minmax(320px,1fr)}
+ .frame{padding:5px}
+ #list{top:10px;height:calc(100vh - 80px);min-height:275px;padding:13px 15px 11px}
+ .liner{padding-bottom:8px}
+ .liner h3{font-size:23px}
+ #seasonTitle{padding:9px 0;font-size:15px}
+ #queue .entry{padding:9px;grid-template-columns:78px 1fr;gap:12px}
+ .tune .cut,.tune a[href="#list"]{display:none!important}
+ .brand .bug{width:43px}
+ h1{font-size:31px}
+ .logo{gap:8px}
+ #dials button{min-height:30px;padding-inline:10px;font-size:15px}
+ #tracks button{min-height:29px;padding-inline:10px}
+ .action{font-size:16px;padding:10px 19px}
+ #deck{gap:6px}
+ #plain{gap:9px;padding-block:7px 8px}
+ #plain #tag{display:none}
+ #plain h2{font-size:clamp(17px,3.7vh,23px);line-height:1.16;margin:0}
+ #plain .navmain{gap:8px}
+}
+@media(min-width:801px) and (max-height:501px) {
+ .tune .divider,.tune #season,#deck #gain{display:none}
+ #plain .navmain{gap:6px}
+}
+
 </style></head>
 <body>
 <canvas id="stars" aria-hidden="true"></canvas>
