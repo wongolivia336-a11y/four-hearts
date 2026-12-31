@@ -443,11 +443,11 @@ export const library: readonly ArchiveEntry[] = [
     type: "project",
     status: "published",
     year: 2026,
-    summary: "凌晨两点，蝴蝶、飞蛾和一阵风轮流值班。三季动画，从机器的梦，播到窗缝里的风声。",
+    summary: "凌晨两点，蝴蝶、飞蛾和一阵风轮流值班。播完《万窍》，夜班接线员又接到了六通电话。",
     tags: ["Animation", "Philosophy", "Sound"],
     portfolioOrder: 21,
     desktopIcon: "/images/projects/icons/mac-1bit/butterfly-tv.svg",
-    screening: { seconds: 3390, episodes: 45, artwork: "/portfolio/editions/butterfly-tv/art/station2.jpg" },
+    screening: { seconds: 3750, episodes: 51, artwork: "/portfolio/editions/butterfly-tv/art/station2.jpg" },
     links: [{ label: "进入放映室", url: "/portfolio/editions/butterfly-tv/index.html" }],
   },
   {

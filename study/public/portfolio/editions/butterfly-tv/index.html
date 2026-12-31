@@ -322,6 +322,15 @@ header .tune,header .brand,#dials{flex-shrink:0;white-space:nowrap}
  #plain .navmain{gap:6px}
 }
 
+#seasonTitle{gap:7px;letter-spacing:.01em}
+#seasonTitle>span{flex:1;min-width:0;text-wrap:balance}
+#hotline{display:inline-flex;align-items:center;white-space:nowrap;gap:4px;border:1px solid currentColor;border-radius:3px;color:#982f28;padding:4px 7px;font:14px var(--song);cursor:pointer}
+#hotline:hover,#hotline:focus-visible{background:#992d2c;color:#fff4db;border-color:#992d2c}
+#hotline svg{width:15px;height:15px;fill:currentColor}
+#queue .entry[data-key="13"].incoming{border-top:2px dashed #97483794}
+html:lang(en) #hotline{font:14px Georgia,serif}
+@media(max-width:375px){#seasonTitle{font-size:14px}#seasonTitle:before{display:none}#hotline{font-size:13px;padding:4px}}
+
 </style></head>
 <body>
 <canvas id="stars" aria-hidden="true"></canvas>
@@ -404,7 +413,7 @@ if(en){
   r.label=['','Episode','Special','Interlude'][r.group]+' '+r.label.slice(-2)
  }
 }
-const seasons={"2":[{"id":"01","num":201,"title":"飞蛾扑火，案情有变","en":"Case of the Moth","d":78,"voice":[[3.7,7.1309],[18.29,21.8073]]},{"id":"02","num":202,"title":"好眠酒店的标准间","en":"The Standard Room","d":66,"voice":[[3.64,7.0787],[52.04,54.1075]]},{"id":"03","num":203,"title":"大象，请你喵一声","en":"Please Meow, Elephant","d":60,"voice":[[12.64,14.4655]]},{"id":"04","num":204,"title":"到底是谁在掉粉？","en":"Who Is Shedding Dust?","d":60,"voice":[[12.44,14.519]]},{"id":"05","num":205,"title":"市长今天露了八颗牙","en":"Eight Teeth at Dusk","d":60,"voice":[[3.74,7.0085]]},{"id":"06","num":206,"title":"我妈被识别成了背景","en":"My Mother, the Background","d":66,"voice":[[58.74,59.9325]]},{"id":"07","num":207,"title":"颜色失踪案","en":"The Missing Colour","d":60,"voice":[]},{"id":"08","num":208,"title":"请购买正版现实","en":"Reality, Premium Edition","d":66,"voice":[[3.64,6.7588],[40.24,41.9823]]},{"id":"09","num":209,"title":"一只蜱虫的宇宙简史","en":"A Brief History of a Tick","d":66,"voice":[[19.84,22.223],[59.96,62.7701]]},{"id":"10","num":210,"title":"地图比城市大了一点","en":"A Map Slightly Too Big","d":66,"voice":[[3.62,5.6986],[58.17,61.1151]]},{"id":"11","num":211,"title":"你怎么知道你醒了？","en":"Are You Awake?","d":66,"voice":[[47.2,48.7185]]},{"id":"12","num":212,"title":"大暗理论","en":"In Praise of Darkness","d":72,"voice":[[18.29,20.3565],[43.76,45.8387]]}],"3":[{"id":"01","num":301,"title":"寻风启事","en":"A Missing Wind","d":84,"voice":[[3.92,6.3901],[10.35,11.4686]]},{"id":"02","num":302,"title":"您听到的安静由本台提供","en":"Silence, Courtesy of This Station","d":66,"voice":[[3.66,5.6576],[57.24,59.7184]]},{"id":"03","num":303,"title":"全票通过","en":"Passed Unanimously","d":66,"voice":[[23.44,26.1586]]},{"id":"04","num":304,"title":"回声拒绝复读","en":"The Echo Talks Back","d":66,"voice":[[22.24,22.9537],[50.33,50.8877]]},{"id":"05","num":305,"title":"安静小区","en":"The Quiet Neighbourhood","d":60,"voice":[]},{"id":"06","num":306,"title":"谁在替大海配音","en":"Who Dubs the Sea?","d":66,"voice":[[49.7,51.779]]},{"id":"07","num":307,"title":"妈妈的口音已被修复","en":"An Accent Repaired","d":66,"voice":[[48.93,52.4484]]},{"id":"08","num":308,"title":"一个喷嚏的社会关系","en":"The Social Life of a Sneeze","d":72,"voice":[[11.5,13.6575],[56.61,58.9285]]},{"id":"09","num":309,"title":"空气有限公司","en":"Air, Incorporated","d":72,"voice":[[58.24,59.2772]]},{"id":"10","num":310,"title":"沉默的版权","en":"Copyrighting Silence","d":66,"voice":[]},{"id":"11","num":311,"title":"本台没有收到您的声音","en":"An Empty Call","d":72,"voice":[[60.84,63.7188]]},{"id":"12","num":312,"title":"万窍","en":"Ten Thousand Openings","d":90,"voice":[[77.55,81.7765]]}]}
+const seasons={"2":[{"id":"01","num":201,"title":"飞蛾扑火，案情有变","en":"Case of the Moth","d":78,"voice":[[3.7,7.1309],[18.29,21.8073]]},{"id":"02","num":202,"title":"好眠酒店的标准间","en":"The Standard Room","d":66,"voice":[[3.64,7.0787],[52.04,54.1075]]},{"id":"03","num":203,"title":"大象，请你喵一声","en":"Please Meow, Elephant","d":60,"voice":[[12.64,14.4655]]},{"id":"04","num":204,"title":"到底是谁在掉粉？","en":"Who Is Shedding Dust?","d":60,"voice":[[12.44,14.519]]},{"id":"05","num":205,"title":"市长今天露了八颗牙","en":"Eight Teeth at Dusk","d":60,"voice":[[3.74,7.0085]]},{"id":"06","num":206,"title":"我妈被识别成了背景","en":"My Mother, the Background","d":66,"voice":[[58.74,59.9325]]},{"id":"07","num":207,"title":"颜色失踪案","en":"The Missing Colour","d":60,"voice":[]},{"id":"08","num":208,"title":"请购买正版现实","en":"Reality, Premium Edition","d":66,"voice":[[3.64,6.7588],[40.24,41.9823]]},{"id":"09","num":209,"title":"一只蜱虫的宇宙简史","en":"A Brief History of a Tick","d":66,"voice":[[19.84,22.223],[59.96,62.7701]]},{"id":"10","num":210,"title":"地图比城市大了一点","en":"A Map Slightly Too Big","d":66,"voice":[[3.62,5.6986],[58.17,61.1151]]},{"id":"11","num":211,"title":"你怎么知道你醒了？","en":"Are You Awake?","d":66,"voice":[[47.2,48.7185]]},{"id":"12","num":212,"title":"大暗理论","en":"In Praise of Darkness","d":72,"voice":[[18.29,20.3565],[43.76,45.8387]]}],"3":[{"id":"01","num":301,"title":"寻风启事","en":"A Missing Wind","d":84,"voice":[[3.92,6.3901],[10.35,11.4686]]},{"id":"02","num":302,"title":"您听到的安静由本台提供","en":"Silence, Courtesy of This Station","d":66,"voice":[[3.66,5.6576],[57.24,59.7184]]},{"id":"03","num":303,"title":"全票通过","en":"Passed Unanimously","d":66,"voice":[[23.44,26.1586]]},{"id":"04","num":304,"title":"回声拒绝复读","en":"The Echo Talks Back","d":66,"voice":[[22.24,22.9537],[50.33,50.8877]]},{"id":"05","num":305,"title":"安静小区","en":"The Quiet Neighbourhood","d":60,"voice":[]},{"id":"06","num":306,"title":"谁在替大海配音","en":"Who Dubs the Sea?","d":66,"voice":[[49.7,51.779]]},{"id":"07","num":307,"title":"妈妈的口音已被修复","en":"An Accent Repaired","d":66,"voice":[[48.93,52.4484]]},{"id":"08","num":308,"title":"一个喷嚏的社会关系","en":"The Social Life of a Sneeze","d":72,"voice":[[11.5,13.6575],[56.61,58.9285]]},{"id":"09","num":309,"title":"空气有限公司","en":"Air, Incorporated","d":72,"voice":[[58.24,59.2772]]},{"id":"10","num":310,"title":"沉默的版权","en":"Copyrighting Silence","d":66,"voice":[]},{"id":"11","num":311,"title":"本台没有收到您的声音","en":"An Empty Call","d":72,"voice":[[60.84,63.7188]]},{"id":"12","num":312,"title":"万窍","en":"Ten Thousand Openings","d":90,"voice":[[77.55,81.7765]]},{"id":"13","num":313,"title":"请问，您是真人吗？","en":"Are You Human?","d":60,"voice":[[3.75,7.1086]]},{"id":"14","num":314,"title":"影子来销户","en":"Closing My Shadow’s Account","d":60,"voice":[[3.62,5.6984]]},{"id":"15","num":315,"title":"牙疼能转发吗？","en":"Can You Forward a Toothache?","d":60,"voice":[[3.6,6.3184]]},{"id":"16","num":316,"title":"月亮正在输入","en":"The Moon Is Typing","d":60,"voice":[]},{"id":"17","num":317,"title":"您拨错了，请继续","en":"Wrong Number, Go On","d":60,"voice":[[12.54,15.0989]]},{"id":"18","num":318,"title":"下班的声音","en":"The Sound of Going Home","d":60,"voice":[[3.7,6.5784]]}]}
 const library='/portfolio/editions/butterfly-tv/'
 const stationNames={
  '1':label('各位已经睡着的观众，晚上好','Good evening to everyone already asleep'),
@@ -429,7 +438,19 @@ function setStation(s,episode){
  document.title=label('蝴蝶电视台 · '+titles+' | '+stationNames[s],'Butterfly TV · '+titles+' | Olivia Wong')
  document.querySelector('meta[name="theme-color"]').content=({1:'#170c25',2:'#041f30',3:'#0b2327'})[s]
  $('stationMark').setAttribute('href','#'+markNames[s])
- $('seasonTitle').textContent=stationNames[s]
+ const caption=document.createElement('span')
+ caption.textContent=stationNames[s]
+ $('seasonTitle').replaceChildren(caption)
+ if(!original){
+   const incoming=document.createElement('button')
+   incoming.type='button';incoming.id='hotline'
+   incoming.setAttribute('aria-label',label('从第 13 集开始看观众来电','Start Night Calls from episode 13'))
+   const icon=$('handset').querySelector('svg')?.cloneNode(true)
+   if(icon)incoming.append(icon)
+   incoming.append(label('观众来电','Night Calls'))
+   incoming.onclick=()=>{flicker(); setStation('3','13');updateAddress();scrollPlayer()}
+   $('seasonTitle').append(incoming)
+ }
  $('seasonTitle').hidden=original
  $('tabs').hidden=!original
  $('dials').setAttribute('aria-label',label('选择季数','Choose season'))
@@ -444,7 +465,7 @@ function setStation(s,episode){
  rows=original?firstRows:seasons[s].map(item=>({
    id:String(item.id).padStart(2,'0'),num:item.num,d:Number(item.d),
    meta:[en?(item.en||item.title):item.title],
-   label:label('第 '+String(item.id).padStart(2,'0')+' 集','Episode '+String(item.id).padStart(2,'0'))
+   label:(s==='3'&&Number(item.id)>12?label('来电 · ','Call · '):'')+label('第 '+String(item.id).padStart(2,'0')+' 集','Episode '+String(item.id).padStart(2,'0'))
  }))
  seconds=rows.reduce((n,r)=>n+r.d,0)
  speech=original?firstSpeech:Object.fromEntries(seasons[s].map(r=>[String(r.id).padStart(2,'0'),r.voice||[]]))
@@ -655,7 +676,7 @@ function build(k){
   b.onclick=()=>{build(num);tabs.children[num].focus({preventScroll:true})};tabs.append(b)
  })
  for(let r of rowsShown){
-  const el=document.createElement('button');el.className='entry';el.dataset.key=r.id
+  const el=document.createElement('button');el.className='entry';el.dataset.key=r.id;if(edition==='3'&&Number(r.id)>12)el.classList.add('incoming')
   el.innerHTML='<img loading="lazy" decoding="async" fetchpriority="low" alt=""><span><span class="meta"><span class="episode"></span><span class="runtime"></span></span><span class="eName"></span></span>'
   el.querySelector('img').src=library+'art/t'+code(r)+'.jpg'
   el.querySelector('.episode').textContent=r.label+(edition==='1'&&r.id==='03'&&!phone?label(' · 无声',' · Silent'):'')
