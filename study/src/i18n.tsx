@@ -663,8 +663,8 @@ const projectTextById: Record<string, Record<Language, ProjectText>> = {
     zh: { title: "摊上点事儿", summary: "一条可以亲自出摊的小吃街。摊糊、颠锅、画糖画，手上的轻重和快慢都算数。", tags: ["小游戏", "手势", "模拟经营"] },
   },
   "butterfly-tv": {
-    en: { title: "Butterfly TV", summary: "A butterfly, a moth and the wind take turns on the night shift. After the last broadcast, the operator picks up six more calls.", tags: ["Animation", "Philosophy", "Sound"] },
-    zh: { title: "蝴蝶电视台", summary: "凌晨两点，蝴蝶、飞蛾和一阵风轮流值班。播完《万窍》，夜班接线员又接到了六通电话。", tags: ["系列动画", "哲学", "声音"] },
+    en: { title: "Butterfly TV", summary: "A butterfly, a moth and the wind take turns on the night shift. As the last caller hangs up, a letter arrives from ten years ago.", tags: ["Animation", "Philosophy", "Sound"] },
+    zh: { title: "蝴蝶电视台", summary: "蝴蝶、飞蛾和风轮流值夜班。电话刚挂，邮差就送来一封十年前的信。", tags: ["系列动画", "哲学", "声音"] },
   },
   "a-dream": {
     en: { title: "A Dream on Record", summary: "I was the wife. I opened a door and became a distant relative. Pick a line from my story to enter the film at that moment.", tags: ["Animation", "Fiction", "Sound"] },
